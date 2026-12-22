@@ -1,0 +1,67 @@
+* { box-sizing: border-box }
+:focus-visible {outline:3px solid #995300;outline-offset:4px}
+::selection { background:#dbf8bc;color:#143f38 }
+main .summary { margin-bottom:0 }
+.balance,.action {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.balance {padding-top:18px;font-size:15px;font-variant-numeric:tabular-nums}
+main .analysis, main .history {padding-block:26px}
+.action {gap:18px}
+button {border:none;border-radius:32px;background:#164b42;color:white;font:600 16px system-ui;padding:15px 24px;cursor:pointer}
+button:disabled {background:#49625e;cursor:progress}
+@media(hover:hover){button:hover:not(:disabled){background:#0b342d}}
+@media(prefers-reduced-motion:no-preference){
+ button {transition:transform 150ms ease-out,background 150ms}
+ button:active {transform:scale(.97)}
+ .report {animation:reveal 220ms ease-out}
+ @keyframes reveal {from{opacity:0;transform:translateY(4px)}}
+}
+main .intro {font:normal clamp(22px,3vw,28px)/1.35 Georgia,serif;color:#143f38;margin:24px 0 8px;max-width:48ch}
+.report article {margin-top:16px;border-top:1px solid #d5dacd;padding-top:16px}
+.report strong {display:inline;font-size:inherit;letter-spacing:normal}
+.report h3 {margin:0;font-size:17px}
+.report p {max-width:68ch}
+.report aside {background:#edf5e3;border-radius:16px;padding:20px;margin-block:16px}
+.table {overflow:auto}
+main nav a {padding-inline:18px}
+@media(max-width:620px){
+ .action button{width:100%}
+ main nav {display:grid;grid-template-columns:repeat(3,1fr);margin-top:22px;gap:6px}
+ main nav a{padding:10px 2px;font-size:13px}
+ main .summary {gap:14px}
+ main .chart{margin:20px 0}
+ main td {white-space:nowrap;padding-inline:5px}
+}
+body { margin: 0; background: #f5f5ec; color: #143f38; font: 16px/1.5 system-ui, sans-serif }
+main { width: min(94%, 920px); margin: auto; padding: 28px 0 }
+header, strong, nav, .summary { display: flex; align-items: center; gap: 10px; flex-wrap: wrap }
+header { justify-content: space-between; padding-bottom: 22px; border-bottom: 1px solid #d5dacd }
+strong { font-size: 24px; letter-spacing: -1px }
+.badge, nav a { border-radius: 30px; background: #e3e9db; padding: 7px 15px; font-size: 14px }
+nav { margin-top: 40px }
+nav a { background: white; text-decoration: none; color: inherit; padding: 10px 24px }
+nav a:hover, nav a[aria-current] { background: #164b42; color: white }
+h1 { margin: 18px 0 0; font: 500 clamp(38px, 6vw, 58px)/1.2 Georgia, serif; letter-spacing: -.04em }
+p, footer { color: #52665f; margin: 5px 0; font-size: 15px }
+section { margin-top: 26px; background: white; border-radius: 24px; overflow: hidden; padding: 0 5% 22px }
+.summary { margin: 0 -5.56% 30px; padding: 30px 5%; background: #143f38; color: #e2eee6; justify-content: space-between; font-size: 15px }
+b { display: block; font-size: clamp(20px, 3vw, 30px); letter-spacing: -.04em; font-weight: 500 }
+.summary div:first-child b { font-size: clamp(32px, 5vw, 46px); color: #d3f493 }
+h2 { margin: 0; font-size: 21px; font-weight: 600 }
+.chart { display: flex; margin: 34px 0 24px }
+.column { flex: 1; text-align: center; color: #52665f; font-size: clamp(10px, 2.4vw, 14px) }
+.plot { height: 165px; position: relative; margin-bottom: 10px }
+.plot i, .plot span { display: block; position: absolute; width: 100%; background: #bccbc5; height: 1px }
+.plot span { width: 56%; left: 22%; border-radius: 5px 5px 0 0; background: #438576 }
+.plot .negative { background: #c66040; border-radius: 0 0 5px 5px }
+.sr { position: absolute; clip-path: inset(50%); width: 1px; overflow: hidden }
+details, footer { font-size: 14px }
+summary { cursor: pointer; font-weight: 600; padding: 10px 0 }
+table { width: 100%; text-align: right; font-variant-numeric: tabular-nums }
+th:first-child, td:first-child { text-align: left }
+td { padding: 6px 0; border-top: 1px solid #e3e9db }
+footer { margin-top: 20px; text-align: center }
+@media (max-width: 560px) {
+  .summary div:first-child { width: 100% }
+  nav a { flex: 1; text-align: center; padding-inline: 8px }
+  table { font-size: 11px }
+}

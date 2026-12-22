@@ -1,0 +1,13 @@
+.env*
+.git/
+.next/
+.tools/
+.agents/skills/
+.claude/skills/
+node_modules/
+src/generated/
+playwright-report/
+test-results/
+graphify-out/
+eval-reports/
+*.log

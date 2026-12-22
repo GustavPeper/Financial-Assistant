@@ -1,0 +1,46 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Risk {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+model DemoProfile {
+  id            String        @id
+  name          String
+  city          String
+  amountOre     Int
+  horizonMonths Int
+  risk          Risk
+  focus         String
+  openingOre    Int           @default(0)
+  savingsOre    Int           @default(0)
+  transactions  Transaction[]
+}
+
+model Transaction {
+  profileId String
+  profile   DemoProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  bookedOn  DateTime    @db.Date
+  category  String
+  amountOre Int
+
+  id          String
+  kind        String
+  merchant    String  @default("")
+  description String  @default("")
+  fixed       Boolean @default(false)
+  saving      Boolean @default(false)
+  link        String  @default("")
+
+  @@id([profileId, id])
+  @@index([profileId, bookedOn])
+}
