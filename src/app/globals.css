@@ -22,6 +22,21 @@ main .intro {font:normal clamp(22px,3vw,28px)/1.35 Georgia,serif;color:#143f38;m
 .report p {max-width:68ch}
 .report aside {background:#edf5e3;border-radius:16px;padding:20px;margin-block:16px}
 .table {overflow:auto}
+.planner {border-top:1px solid #d5dacd;margin-top:22px;padding-top:12px}
+.planner > summary {font-size:17px}
+.planner .exchange {max-height:22rem;overflow:auto;overflow-wrap:anywhere;padding-right:6px}
+.exchange p {max-width:60ch;color:#143f38;padding-block:8px;white-space:pre-line}
+.exchange .answer {width:fit-content;margin-left:auto;background:#edf5e3;border-radius:16px;padding:10px 16px}
+.planner form {display:flex;gap:8px;margin:12px 0;align-items:center}
+.planner input {min-width:0;flex:1;padding:13px;border:1px solid #708c81;color:inherit;border-radius:14px;font:inherit}
+.planner .quiet {background:transparent;color:#164b42;text-decoration:underline;padding:12px}
+.planner .quiet:hover {background:#edf5e3}
+.planner button {padding:13px 18px}
+.planner .hint {font-size:14px}
+.planner .engine {display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px;margin:12px 0}
+.planner select {font:inherit;background:#edf5e3;color:#143f38;border:1px solid #708c81;border-radius:12px;padding:10px}
+.planner td {white-space:normal}
+.planner table {table-layout:fixed}
 main nav a {padding-inline:18px}
 @media(max-width:620px){
  .action button{width:100%}

@@ -1,9 +1,10 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import type { Result } from "@/lib/ai/service";
+import type { ReactNode } from "react";
 
 const labels = { mock: "Simulerad analys", live: "AI-genererad analys", fallback: "Analysen misslyckades · visar beräknade fakta", insufficient: "För lite historik" };
-export default function Analysis({ profileId }: { profileId: string }) {
+export default function Analysis({ profileId, children }: { profileId: string; children?: ReactNode }) {
   const [result, setResult] = useState<Result>();
   const [state, setState] = useState<"ready" | "loading" | "error">("ready");
   const pending = useRef<AbortController | null>(null);
@@ -35,5 +36,6 @@ export default function Analysis({ profileId }: { profileId: string }) {
         <details><summary>Så har vi räknat</summary><p>{c.basis} · <strong>{c.value}</strong></p></details></article>)}
       <aside><h3>Nästa steg</h3><p>{result.step}</p></aside><p>{result.limit}</p>
     </div>}
+    {children}
   </section>
 }

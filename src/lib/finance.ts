@@ -18,12 +18,14 @@ function aggregate(rows: Posting[]) {
     income: number;
     expenses: number;
     financing: number;
+    borrowed: number;
   }>();
   for (const r of rows) {
     const n = r.amountOre, key = month(r.bookedOn);
     if (!Number.isSafeInteger(n))
       throw Error("Invalid öre");
-    const a = map.get(key) ?? { income: 0, expenses: 0, financing: 0 };
+    const a = map.get(key) ?? { income: 0, expenses: 0, financing: 0, borrowed: 0 };
+    if (r.kind === "loan") a.borrowed += n;
     if (spending(r) || (!r.kind && n < 0))
       a.expenses -= n;
     else if (r.kind === "loan" || r.kind === "principal")

@@ -2,6 +2,10 @@
 
 A Swedish-language learning project for AI engineering. The first screen switches between fictional Swedish households and shows monthly cash flow. Six households share 10,092 synthetic transactions from 2023–2025. Select **Analysera min ekonomi** to see a Swedish explanation with expandable evidence. The default mock uses the actual selected ledger. No real bank credentials, model keys, financial recommendations or external services are needed.
 
+## Planning with Phase 3
+
+For Phase 3 try **Planera mitt sparande** with Amir or **Få ekonomin i balans** with Noel. See [guided conversations, Ollama and hosted model setup](docs/conversational-planning.md). No additional database migration is needed for Phase 3.
+
 ## Upgrading from Phase 1
 
 With the development server stopped, use the [database upgrade steps](docs/ai-development-guide.md). The forward migration adds transaction IDs and account balances. Reseed the dedicated local demo database before opening the new overview.

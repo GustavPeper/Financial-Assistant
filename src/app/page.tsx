@@ -3,6 +3,9 @@ import { source } from "@/lib/source";
 import { profiles } from "@/lib/demo";
 import { analyse } from "@/lib/finance";
 import Analysis from "./Analysis";
+import Planner from "./Planner";
+import { recoveryBasis } from "@/lib/recovery";
+import { available } from "@/lib/ai/interpret";
 
 export const dynamic = "force-dynamic";
 const currency = new Intl.NumberFormat("sv-SE", { maximumFractionDigits: 2 });
@@ -50,7 +53,10 @@ export default async function Home({ searchParams }: {
         {last.financing !== 0 && <span>{last.financing > 0 ? "Lån" : "Amortering"} · {money(last.financing)}</span>}
       </div>
     </section>
-    <Analysis key={selected.id} profileId={selected.id} />
+    <Analysis key={selected.id} profileId={selected.id}>
+      <Planner basis={recoveryBasis(metrics)} engines={available(process.env)} history={{ months: months.map(({ month, income, remaining, borrowed }) =>
+        ({ month, income, remaining, borrowed })) }} />
+    </Analysis>
     <section className="history">
       <h2>Kvar varje månad</h2>
       <p>Staplar under linjen visar månader då mer pengar gick ut än in.</p>
