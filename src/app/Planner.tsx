@@ -6,7 +6,7 @@ import { contextFor } from "@/lib/budget";
 import { money } from "@/lib/ai/evidence";
 import { followUp, guidedAnswer, turn } from "@/lib/dialogue";
 import type { History } from "@/lib/planning";
-import { recover, categories, type Basis } from "@/lib/recovery";
+import { recover, recoveryIntent, categories, type Basis } from "@/lib/recovery";
 
 type Props = { history: History; engines: Engine[]; basis: Basis | null };
 const names = { ollama: "Ollama · lokal", openai: "OpenAI · betald", anthropic: "Anthropic · betald" };
@@ -69,7 +69,7 @@ function Conversation({ history, engines, basis }: Props) {
         const answer: Outline = await response.json();
         intent = answer.intent;
         if (intent === "discuss") outline = answer;
-        const fallback = !basis && followUp(text, reply.memory);
+        const fallback = basis ? recoveryIntent(text) : followUp(text, reply.memory);
         if ((!intent || intent === "uncertain") && !fallback) {
           const example = basis ? "Utemat 2 000 kr" :
             reply.stage === "months" ? "om två år" :

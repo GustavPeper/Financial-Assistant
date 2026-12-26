@@ -15,6 +15,8 @@
     "typecheck": "prisma generate && next typegen && tsc --noEmit",
     "test": "node --test tests/*.test.ts",
     "eval": "node scripts/eval.mjs",
+    "eval:planner": "node scripts/eval-planner.mjs",
+    "eval:assistant": "node scripts/eval-assistant.mjs",
     "eval:report": "node scripts/eval.mjs --report",
     "test:e2e": "playwright test",
     "check": "npm run lint && npm run typecheck && npm test && npm run build",

@@ -6,6 +6,14 @@ import { recoveryBasis, recover } from "../src/lib/recovery.ts";
 
 const noel = analyse(ledger("noel"));
 const basis = recoveryBasis(noel)!;
+test("a model cannot move restaurant cuts into shopping or combine two categories", () => {
+  const previous = {Shopping:400_000};
+  assert.deepEqual(recover(basis,previous,"Dra ner på restauranger med 2000 kr","Shopping").cuts,
+    {...previous,Utemat:200_000});
+  assert.deepEqual(recover(basis,previous,"Minska streamingtjänster med 150 kr","uncertain").cuts,
+    {...previous,Abonnemang:15_000});
+  assert.deepEqual(recover(basis,previous,"Restauranger och resor 2000 kr","Resor").cuts,previous);
+});
 test("recovery follows a complete observed deficit, not a hardcoded name", () => {
   assert.equal(basis.gap, 632270);
   assert.equal(basis.budgets.Shopping, 1809662);

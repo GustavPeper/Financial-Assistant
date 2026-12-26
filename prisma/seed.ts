@@ -3,7 +3,7 @@ import { createClient } from "../src/lib/client";
 import { profiles, ledger } from "../src/lib/demo";
 
 const url = process.env.DIRECT_URL;
-if (!url || new URL(url).pathname !== "/financial_assistant" || new URL(url).search || !["localhost", "127.0.0.1", "[::1]"].includes(new URL(url).hostname)) {
+if (!url || !/^\/financial_assistant(?:_test_\d+)?$/.test(new URL(url).pathname) || new URL(url).search || !["localhost", "127.0.0.1", "[::1]"].includes(new URL(url).hostname)) {
   throw new Error("Seed requires a local DIRECT_URL.");
 }
 const db = createClient(url);

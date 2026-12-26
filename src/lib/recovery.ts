@@ -26,10 +26,24 @@ function suggest({ budgets, gap }: Basis): Cuts {
   return cuts;
 }
 
+const words: Record<keyof Cuts, RegExp> = {
+  Shopping: /\bshopping\b|\bkläder\b/i,
+  Utemat: /\butemat\b|\brestaurang(?:er|erna|besök|en)?\b|\bhämtmat\b|äta ute/i,
+  Abonnemang: /\babonnemang|\bstreaming|\bprenumeration/i,
+  Resor: /\bresor\b|\bsemesterresor\b/i,
+  margin: /\bmarginal|\b(?:ha|få) .+ över (?:varje månad|i månaden)/i,
+};
+
+// An explicit category takes precedence over a guess. Never split one amount across categories.
+export function recoveryIntent(message: string, intent?: string) {
+  const matches = (Object.keys(words) as (keyof Cuts)[]).filter(key => words[key].test(message));
+  if (matches.length > 1) return undefined;
+  return matches[0] ?? (intent === "margin" ? "margin" : categories.find(c => c === intent));
+}
+
 export function recover(basis: Basis, previous: Cuts, message: string, intent?: string) {
   const text = message.toLowerCase().trim().replace(/\s+/g, " ").replace(/[.!]$/, "");
-  const names = categories.filter(c => text.includes(c.toLowerCase()));
-  const name = text.includes("marginal") || intent === "margin" ? "margin" : names[0] ?? categories.find(c => c === intent);
+  const name = recoveryIntent(text, intent);
   const amounts = text.match(/\d{1,3}(?: \d{3})+|\d+/g) ?? [];
   const n = Number(amounts[0]?.replaceAll(" ", "")) * 100;
   let cuts = previous;
@@ -42,7 +56,7 @@ export function recover(basis: Basis, previous: Cuts, message: string, intent?: 
     cuts = { ...suggest({ ...basis, gap: basis.gap + margin }), margin };
   }
   else if (!accept) {
-    if (!name || names.length > 1 || (name === "margin" && names.length) || amounts.length !== 1 ||
+    if (!name || amounts.length !== 1 ||
         !Number.isSafeInteger(n) || n > 1e12 ||
         /[-−–%,.?]|tusen|miljon|eller|inte|ignorera|per år|i veckan|till |\d\s*k(?!r)/.test(text)) {
       error = "Ange en kategori och en minskning i hela kronor per månad, till exempel ”Shopping 3 000 kr”.";

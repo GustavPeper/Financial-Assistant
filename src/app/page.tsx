@@ -4,6 +4,7 @@ import { profiles } from "@/lib/demo";
 import { analyse } from "@/lib/finance";
 import Analysis from "./Analysis";
 import Planner from "./Planner";
+import Assistant from "./Assistant";
 import { recoveryBasis } from "@/lib/recovery";
 import { available } from "@/lib/ai/interpret";
 
@@ -42,6 +43,7 @@ export default async function Home({ searchParams }: {
     </nav>
     <h1>{data.name} i {data.city}</h1>
     <p>{monthLabel(last.month)} {last.month.slice(0, 4)} · {data.focus}</p>
+    <Assistant key={"assistant-" + selected.id} profile={selected.id} connected={connected} engines={available(process.env)} />
     <section aria-label="Månadsöversikt">
       <div className="summary">
         <div>Kvar efter betalningar<b>{money(last.remaining)}</b></div>

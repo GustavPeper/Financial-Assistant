@@ -40,11 +40,18 @@ export function budgetQuestion(text: string) {
     && /\?|hur mycket|\bplan\b|budget/i.test(text);
 }
 
+const trialQuestion = /^(?:(?:skulle|kan) det (?:funka|fungera|räcka)|(?:funkar|fungerar|räcker) det) med (.+?) (?:per månad|i månaden|varje månad)[?.!]?$/i;
+
 export function followUp(text: string, memory?: Memory) {
   return budgetQuestion(text) || /visa svagaste|hur mycket|vad har jag kvar|hur ser .* ut/i.test(text) ||
+    trialQuestion.test(text.trim()) ||
+    relativePeriod.test(text) ||
     /^(varför|och om|om jag|tänk om|vad händer|hur då|jämför)/i.test(text.trim()) ||
     (!!memory && /^(det saknas|jag saknar|jag kan (?:bara )?spara)/i.test(text.trim()));
 }
+
+// "Sex månader till" extends the current example. "Om sex månader" sets a horizon.
+const relativePeriod = new RegExp(period.source + String.raw`\s+(till|extra|längre|kortare|mindre)(?:[?.!]|$)`, "iu");
 
 function explanation(text: string, outline?: Outline): Outline {
   const topics = new Set<Topic>(outline?.topics);
@@ -107,16 +114,25 @@ export function turn(metrics: History, previous: Draft, message: string, intent?
   const buffer = /^(?:buffert|det saknas|jag saknar) (.+?)(?: till (?:min )?buffert(?:en)?)?$/.exec(text);
   const wantsPreview = outline?.intent === "discuss" || followUp(text, memory);
   if (wantsPreview || (complete(previous) && buffer)) {
-    const months = times.length ? inMonths(times[0]) : memory?.months ?? previous.months;
+    const base = memory?.months ?? previous.months;
+    const change = relativePeriod.exec(text);
+    let months = times.length ? inMonths(times[0]) : base;
+    if (change) {
+      if (!base || !months) return clarify("Hur lång tid vill du räkna på totalt?");
+      months = base + (["kortare","mindre"].includes(change[3]) ? -months : months);
+    }
     let bufferOre = memory?.bufferOre;
     let contributionOre = memory?.contributionOre;
-    const trial = /^(?:(?:och |tänk |vad händer |hur blir det )?om jag|jag) (?:bara |kan |bara kan |kan bara )?(?:sparar?|lägger undan) (.+?) (?:per månad|i månaden|varje månad)(?: istället)?\??$/.exec(text);
+    const trial = /^(?:(?:och |tänk |vad händer |hur blir det )?om jag|jag) (?:bara |kan |bara kan |kan bara )?(?:sparar?|lägger undan) (.+?) (?:per månad|i månaden|varje månad)(?: istället)?\??$/.exec(text) ??
+      trialQuestion.exec(text);
     if (trial && directAmount.test(trial[1]) && complete(previous)) {
       contributionOre = parseMoney(trial[1].match(amount)![0]);
       if (!Number.isSafeInteger(contributionOre) || contributionOre > 1e12) return clarify("Ange ett giltigt månadsbelopp.");
     } else if (buffer && directAmount.test(buffer[1]) && complete(previous)) {
       bufferOre = parseMoney(buffer[1].match(amount)![0]);
       if (!Number.isSafeInteger(bufferOre) || bufferOre > 1e12) return clarify("Ange ett giltigt buffertbelopp.");
+    } else if (trial || buffer) {
+      return clarify("Ange ett belopp i kronor åt gången. Ditt sparmål är oförändrat.");
     } else if (times.length > 1 || (months !== undefined && !(months >= 1 && months <= 1200)) ||
         /\d|[-−–]/.test(rest) || (times.length && /inte |eller (?:ett|en|två|tre|\d)/.test(text))) {
       return clarify("Målet är oförändrat. Ange en tidsperiod, till exempel ”Visa budget för 24 månader”.");

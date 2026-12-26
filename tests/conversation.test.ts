@@ -4,10 +4,37 @@ import { analyse } from "../src/lib/finance.ts";
 import { ledger } from "../src/lib/demo.ts";
 import { turn } from "../src/lib/dialogue.ts";
 import { converse, requestSchema } from "../src/lib/ai/interpret.ts";
+import { cases, score } from "../evals/planner.ts";
+import { followUp } from "../src/lib/dialogue.ts";
+import { recoveryIntent } from "../src/lib/recovery.ts";
 
 const data = analyse(ledger("amir"));
 const goal = {targetOre: 6_000_000, months: 36, allocatedOre: 0};
+test("the eight planner examples remain usable when the model abstains", () => {
+  const memory = turn(data,goal,"Buffert 12 000 kr").memory;
+  for (const c of cases) {
+    assert.ok("cut" in c ? recoveryIntent(c.message) : followUp(c.message,memory),c.id);
+    assert.deepEqual(score(c,{intent:"uncertain",topics:[],next:"none"}),{label:false,outcome:true},c.id);
+  }
+});
 const outline = {intent: "discuss", topics: ["spending", "savings", "buffer", "investing"], next: "buffer"} as const;
+test("relative time follows the current example and never changes the confirmed goal", () => {
+  const start = turn(data, goal, "Visa budget för 24 månader");
+  const extended = turn(data, goal, "Vad händer om jag ger mig sex månader till?", "duration", start.memory);
+  assert.equal(extended.previewMonths,30);
+  const shorter = turn(data,goal,"Två månader kortare",undefined,extended.memory);
+  assert.equal(shorter.previewMonths,28);
+  const trial = turn(data,goal,"Skulle det funka med 1 800 kr i månaden?","target",shorter.memory);
+  assert.equal(trial.memory?.contributionOre,180_000);
+  assert.match(trial.text,/9\s600 kr vid måldatumet/);
+  assert.equal(trial.goal.months,36);
+  for (const text of ["28 månader kortare", "1200 månader till", "Funkar det med 100 eller 200 kr per månad?"]) {
+    const invalid = turn(data,goal,text,undefined,trial.memory);
+    assert.equal(invalid.stage,"clarify");
+    assert.deepEqual(invalid.memory,trial.memory);
+  }
+  assert.equal(turn(data,{},"Sex månader till").stage,"clarify");
+});
 test("a buffer survives a shorter horizon and a why question without editing the goal", () => {
   const a = turn(data, goal, "Hur mycket kan jag spendera om två år?", undefined, undefined, outline);
   const b = turn(data, goal, "Buffert 12 000 kr", undefined, a.memory);

@@ -1,0 +1,45 @@
+.chat {
+  background: #edf5eb;
+  border: 1px solid #cfe0d3;
+  overflow-wrap: anywhere;
+}
+.chat form,
+.cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 18px 0;
+}
+.chat input {
+  flex: 1 1 235px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #69837b;
+  border-radius: 16px;
+  font: inherit;
+}
+.chat select {
+  font: inherit;
+  background: white;
+  border-radius: 8px;
+  padding: 5px;
+}
+.chat label {
+  font-size: 14px;
+}
+.chat button {
+  margin: 3px;
+}
+.user {
+  font-style: italic;
+  border-left: 3px solid #438576;
+  padding-left: 14px;
+}
+.cards > div,
+.saved {
+  background: white;
+  border-radius: 16px;
+  flex: 1 1 240px;
+  padding: 18px;
+  font-variant-numeric: tabular-nums;
+}

@@ -25,7 +25,7 @@ test("Noel adjusts a plan with local interpretation and can recover offline", as
   await field.press("Enter");
   await expect(page.getByText(/saknas fortfarande 2\s322,7 kr/)).toBeVisible();
   await page.getByLabel("Tolka svar med").selectOption("ollama");
-  await page.route("**/api/planner", route => route.fulfill({ json: { intent: "Utemat" } }));
+  await page.route("**/api/planner", route => route.fulfill({ json: { intent: "Shopping" } }));
   await field.fill("Restauranger 2500");
   await field.press("Enter");
   await page.getByRole("button", { name: "Ja, visa planen" }).click();
@@ -90,6 +90,12 @@ test("Amir tries a goal, changes it, then switches profiles", async ({ page }) =
   await expect(page.getByText(/Totalt sparande: 6\s000 kr/)).toBeVisible();
   expect(requests[1].context).toMatchObject({hasBuffer:true,horizon:24});
   expect(JSON.stringify(requests[1])).not.toContain("12 000");
+  await field.fill("Sex månader till");
+  await field.press("Enter");
+  await expect(page.getByText(/Räkneexempel för 18 månader/)).toBeVisible();
+  await field.fill("Skulle det funka med 1 800 kr i månaden?");
+  await field.press("Enter");
+  await expect(page.getByText(/saknas 27\s600 kr vid måldatumet/)).toBeVisible();
   await field.fill("Ändra till 3 år");
   await field.press("Enter");
   await page.getByRole("button", { name: "Ja, räkna ut" }).click();

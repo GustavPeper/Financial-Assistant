@@ -26,6 +26,8 @@ Use **Hur mycket brukar bli över?** before choosing a target, or ask about a ti
 
 These examples leave the original goal alone. An explicit edit such as “Ändra till 3 år” starts a fresh review. Spending includes principal payments. The historical comparison excludes new loans, requires twelve months and makes no ETF allocation.
 
+“Sex månader till” adds six months to the latest example. “Om sex månader” uses six months in total. “Skulle det funka med 1 800 kr i månaden?” tests a contribution to the goal while retaining the separate buffer. In recovery mode an explicit category such as “restauranger” takes precedence over a conflicting model guess. A single cut mentioning multiple categories needs clarification. See [planner evaluation](evaluations.md#swedish-planner-follow-ups).
+
 The planner starts in **Guidad demo**. Under **Tolka svar med**, choose a model to interpret free text. For savings questions it selects a primary explanation, an optional second topic and a follow-up. Sparrum also checks explicit topics and periods. The Swedish sentences come from the fact registry in `src/lib/budget.ts`. Unverified model prose and amounts never appear. The spending recovery flow still uses category classification, for example “restauranger” means Utemat.
 
 For local inference install [Ollama for Windows](https://docs.ollama.com/windows), start it and run these commands in ordinary PowerShell.

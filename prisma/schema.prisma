@@ -24,6 +24,15 @@ model DemoProfile {
   openingOre    Int           @default(0)
   savingsOre    Int           @default(0)
   transactions  Transaction[]
+  plan          FinancialPlan?
+}
+
+model FinancialPlan {
+  profileId   String      @id
+  profile     DemoProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  version     Int         @default(1)
+  data        Json
+  confirmedAt DateTime    @default(now())
 }
 
 model Transaction {

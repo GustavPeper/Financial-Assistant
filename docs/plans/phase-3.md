@@ -1,5 +1,13 @@
 # Phase 3 · Conversational planning
 
+## 2026-12-26 · Swedish follow-ups
+Graphify confirmed POST → converse. Check model labels separately from the rendered outcome with fixed Amir and Noel examples. Keep evaluation offline by default. A separate local run may use the installed Ollama model only.
+- [x] Reproduced the extension and contribution errors with correct fixture labels (6/8 outcomes). The local Qwen3 4B baseline matched 2/8 labels and 4/8 planner outcomes.
+- [x] Added relative horizons, monthly contribution questions and explicit category checks. After prompt and planner changes the same local cases matched 6/8 labels and 8/8 outcomes. The live command exited 1 because Qwen chose spending for a weak-month question and Utemat for streaming. Explicit wording and ledger checks protected the results. This is a development set, not a held-out estimate.
+- [x] Documented both commands in docs/evaluations.md. Offline planner cases passed 8/8. npm.cmd run check passed including 44 tests and production build. All eight browser tests passed after manually stopping the test server during teardown.
+
+Next step: add unseen paraphrases before further prompt tuning. Include mixed categories and unrecognized expenses, and compare the same set across locally installed models if available.
+
 ## Expansion · Contextual planning
 2026-12-25 · Graphify POST → interpret and turn → scenario. A single intent and the stage lose the previous buffer and cannot explain trade-offs. Keep a bounded, profile-local summary. Use the existing provider adapters to compose ordered explanations from verified facts. No raw history, model-authored amounts, product choices or persistent state.
 - [x] Proved multi-topic answers, revisions, incomplete records and grounding with offline tests. `npm.cmd run check` passed including 41 tests and production build. `npm.cmd run eval` passed 14/14 mock cases.
@@ -33,4 +41,4 @@ Amir can now try 60,000 kr over 24 months with zero earmarked savings. The 2,500
 - [x] 2026-12-25 · Added the recovery conversation and optional provider classification. Noel can propose individual cuts or request a split with an extra cushion. The model receives only the current text and stage. The app supplies all figures. No migration needed.
 - [x] 2026-12-25 · Lint, typecheck, 36 unit/integration tests, production build and 56 offline evaluation runs passed. OneDrive EPERM required moving stale generated .next/static to .tools/phase3-static-backup. All six Chromium scenarios passed in process after matching the existing Swedish currency formatter. Intercepted production POST accepted local inference and rejected cross-origin and disabled hosted requests. Graphify confirmed Conversation → recover and interpret → sdk.
 - [x] Installed Ollama and verified qwen3:4b in the local model list.
-- [ ] Extend the initial local checks to a wider set of paraphrases and the recovery flow. Hosted tests used intercepted HTTP only.
+- [x] Extended the local checks to eight savings and recovery cases on 2026-12-26. Hosted tests used intercepted HTTP only.

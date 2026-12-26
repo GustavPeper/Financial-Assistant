@@ -2,6 +2,18 @@
 
 Run from the repository root with Node 24 and installed dependencies.
 
+## Swedish planner follow-ups
+
+`npm.cmd run eval:planner` runs eight fictional cases offline with expected interpretations. It exercises planner logic separately from the report evaluation below. Amir has a 60,000 kr target over 24 months and a 12,000 kr buffer shortfall. Each question starts from that example. Noel starts with no spending cuts.
+
+`npm.cmd run eval:planner -- --ollama` is a separate, optional run against the local Ollama service. It uses the process variable `OLLAMA_MODEL` or defaults to `qwen3:4b`. It never chooses a hosted provider. Compare runs with the same cases and model setup. A first request may include model loading time.
+
+- A label matches when the model selects the expected recovery intent or returns a discussion including the expected topic.
+- An outcome passes when the resulting planner text contains the expected figure or explanation and preserves the savings goal, or the intended category changes by the expected amount without confirmation.
+- A mismatch in either score or a transport error produces a nonzero exit code. The small set measures these examples only. Use browser tests for routing, cancellation and profile switching.
+
+## Analysis reports
+
 ```powershell
 npm.cmd run eval
 npm.cmd run eval -- --persona noel
