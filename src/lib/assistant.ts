@@ -3,7 +3,6 @@ import { z } from "zod";
 import {
   terms,
   draft,
-  overview,
   calculateMonthlyCapacity,
   calculateEmergencyReserve,
   comparePlans,
@@ -206,7 +205,7 @@ function interpret(input: Input) {
 
 export async function respond(
   input: Input,
-  history: z.infer<typeof overview>,
+  history: import("./profile-context.ts").History,
   generate?: Generate,
   signal = AbortSignal.timeout(25000),
 ) {

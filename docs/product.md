@@ -4,7 +4,7 @@ A first-time saver in Sweden should be able to answer three questions in plain S
 
 ## Current slice
 
-The app is a private learning demo called Sparrum. Six fictional profiles cover studying, stable employment, freelancing, family life, high spending and approaching retirement. The generator in `src/lib/demo.ts` creates 2023–2025 itemized transactions with stable profile and transaction IDs.
+The app is a private learning demo called Gurr. Six fictional profiles cover studying, stable employment, freelancing, family life, high spending and approaching retirement. The generator in `src/lib/demo.ts` creates 2023–2025 itemized transactions with stable profile and transaction IDs.
 
 The overview shows observed months in 2025. The fixtures have no gaps. A missing month in future data means unknown, never zero. A monthly remainder includes income less net spending, plus borrowing less principal repaid. See [the full calculation rules](financial-analysis.md). It does not establish a safe amount to invest. The preference amount is a separate input.
 

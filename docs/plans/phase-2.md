@@ -4,7 +4,7 @@
 
 Choose a fictional household, review its cash flow and select **Analysera min ekonomi**.
 Read a short Swedish overview, three prioritized findings, expandable dated evidence
-and a practical next step. Regeneration uses the selected ledger. Preserve Sparrum's
+and a practical next step. Regeneration uses the selected ledger. Preserve Gurr's
 green and cream design. Exclude real banking, chat, products, investing, retrieval,
 deployment and paid experiments.
 

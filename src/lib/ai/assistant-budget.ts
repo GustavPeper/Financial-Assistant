@@ -2,7 +2,7 @@ import type { Generate } from "./providers.ts";
 
 // Standard USD per million tokens, including a conservative long-context ceiling.
 // No web tools, prompt-cache writes or priority processing in the evaluator.
-const rates = new Map([
+export const rates = new Map([
   ["gpt-6.3-astra", { input: 8, output: 40, cached: 0.4, maxInput: 16, maxOutput: 60 }],
   ["claude-sonnet-4-6", { input: 3, output: 15, cached: 0.3, maxInput: 6, maxOutput: 22.5 }],
 ]);

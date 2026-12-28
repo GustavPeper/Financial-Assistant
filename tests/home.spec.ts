@@ -39,7 +39,9 @@ test("retry on mobile", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.route("**/api/analysis", route => route.fulfill({ status: 503 }));
   await page.goto("/");
-  await page.getByRole("button", { name: "Analysera min ekonomi" }).press("Enter");
+  const analyse = page.getByRole("button", { name: "Analysera min ekonomi" });
+  await expect(analyse).toBeEnabled();
+  await analyse.press("Enter");
   await expect(page.getByRole("region", { name: "Din analys" }).getByRole("alert")).toBeVisible();
   await expect(page.getByRole("button", { name: "Försök igen" })).toBeEnabled();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);

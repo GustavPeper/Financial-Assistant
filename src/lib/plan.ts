@@ -19,6 +19,10 @@ export const terms = z.strictObject({
   etf: money.positive(),
 });
 export const draft = terms.partial().extend({
+  strategy: z.enum(["reserve", "recovery", "flexible", "combined"]).optional(),
+  cut: money.optional(),
+  hypothetical: z.boolean().optional(),
+  constraint: z.enum(["protectHousing", "protectTravel", "protectFamily", "liquidity", "none"]).optional(),
   job: z.boolean().optional(),
   saving: z.boolean().optional(),
   investing: z.boolean().optional(),
@@ -100,4 +104,43 @@ export function comparePlans(input: Terms) {
     B = simulateSavingsPlan(input, "B");
   return { A, B, difference: result.parse(A.home - B.home) };
 }
-export type Saved = { data: z.infer<typeof financialPlan>; version: number; confirmedAt: string };
+export const simplePlan = z
+  .discriminatedUnion("choice", [
+    z.strictObject({ choice: z.literal("flexible"), monthly: terms.shape.monthly }),
+    z.strictObject({
+      choice: z.literal("reserve"),
+      monthly: terms.shape.monthly,
+      target: money.positive(),
+      reserve: money,
+    }),
+    cash.extend({ choice: z.literal("recovery"), cut: money.positive() }),
+  ])
+  .refine((p) =>
+    p.choice === "reserve" ? p.target > p.reserve : p.choice !== "recovery" || p.cut <= p.expenses,
+  );
+export type SimplePlan = z.infer<typeof simplePlan>;
+export const storedPlan = z.union([financialPlan, simplePlan]);
+export type Saved = { data: z.infer<typeof storedPlan>; version: number; confirmedAt: string };
+export function simpleDraft(p: Draft) {
+  if (p.hypothetical) return;
+  const { income, expenses, upcoming, repayments, cut, monthly, target, reserve, strategy: choice } = p;
+  const data =
+    choice === "recovery"
+      ? { choice, income, expenses, upcoming, repayments, cut }
+      : choice === "reserve"
+        ? { choice, target, reserve, monthly }
+        : { choice, monthly };
+  if (
+    choice === "reserve" &&
+    monthly &&
+    cash.strip().safeParse(p).success &&
+    monthly > calculateMonthlyCapacity(p)
+  )
+    return;
+  return simplePlan.safeParse(data).data;
+}
+export function simpleOutcome(p: SimplePlan) {
+  if (p.choice === "recovery") return { afterCut: calculateMonthlyCapacity(p) + p.cut };
+  if (p.choice === "reserve") return { monthsToGoal: Math.ceil((p.target - p.reserve) / p.monthly) };
+  return { ceiling: p.monthly };
+}

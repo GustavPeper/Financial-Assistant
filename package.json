@@ -1,5 +1,5 @@
 {
-  "name": "financial-assistant",
+  "name": "gurr",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -9,6 +9,7 @@
   "scripts": {
     "setup": "node scripts/setup.mjs",
     "dev": "next dev --hostname 127.0.0.1",
+    "dev:openai": "powershell.exe -NoProfile -Command \"$key = Read-Host 'Gurr - OpenAI API key' -AsSecureString; if (!$key.Length) { throw 'Missing API key' }; $env:OPENAI_API_KEY = [System.Net.NetworkCredential]::new('', $key).Password.Trim(); $key.Dispose(); if (!$env:OPENAI_API_KEY) { throw 'Missing API key' }; node node_modules/next/dist/bin/next dev --hostname 127.0.0.1\"",
     "build": "prisma generate && next build",
     "start": "next start",
     "lint": "eslint src prisma tests evals scripts *.ts",

@@ -4,6 +4,7 @@ import { profiles } from "@/lib/demo";
 import { analyse } from "@/lib/finance";
 import Analysis from "./Analysis";
 import Planner from "./Planner";
+import {opening,profileContext} from "@/lib/profile-context";
 import Assistant from "./Assistant";
 import { recoveryBasis } from "@/lib/recovery";
 import { available } from "@/lib/ai/interpret";
@@ -34,7 +35,7 @@ export default async function Home({ searchParams }: {
     <header>
       <strong><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
         <path fill="currentColor" d="M1 16h14v14A14 14 0 0 1 1 16Zm16-1V1h14a14 14 0 0 1-14 14Zm0 15V16h14a14 14 0 0 1-14 14Z" />
-      </svg>Sparrum</strong>
+      </svg>Gurr</strong>
       <span className="badge">Fiktiva uppgifter · {connected ? "PostgreSQL" : "Förhandsvisning"}</span>
     </header>
     <nav aria-label="Välj demoprofil">
@@ -43,7 +44,7 @@ export default async function Home({ searchParams }: {
     </nav>
     <h1>{data.name} i {data.city}</h1>
     <p>{monthLabel(last.month)} {last.month.slice(0, 4)} · {data.focus}</p>
-    <Assistant key={"assistant-" + selected.id} profile={selected.id} connected={connected} engines={available(process.env)} />
+    <Assistant introduction={opening(profileContext(selected,metrics))} key={"assistant-" + selected.id} profile={selected.id} connected={connected} engines={available(process.env)} />
     <section aria-label="Månadsöversikt">
       <div className="summary">
         <div>Kvar efter betalningar<b>{money(last.remaining)}</b></div>

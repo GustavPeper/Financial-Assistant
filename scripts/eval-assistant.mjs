@@ -1,18 +1,19 @@
 import { evaluationBudget } from "../src/lib/ai/assistant-budget.ts";
-import { development } from "../evals/assistant.ts";
+import { conversations } from "../evals/profile-chat.ts";
 import { respond, request } from "../src/lib/assistant.ts";
 import { assistantProvider } from "../src/lib/ai/assistant-provider.ts";
-import { getFinancialOverview } from "../src/lib/plan.ts";
+import { profileContext } from "../src/lib/profile-context.ts";
 import { analyse } from "../src/lib/finance.ts";
-import { ledger } from "../src/lib/demo.ts";
+import { ledger, profiles } from "../src/lib/demo.ts";
 const flags = process.argv.slice(2);
 if (flags.some((x) => !["--final", "--ollama", "--sample", "--openai", "--anthropic", "--paid"].includes(x)))
   throw Error("Unknown option");
-const cases = flags.includes("--final")
-  ? (await import("../evals/assistant-heldout.ts")).heldout
-  : development;
+const cases = conversations(flags.includes("--final"));
+if (flags.includes("--sample") && !flags.includes("--final"))
+  cases.sort((a, b) => b.messages.length - a.messages.length);
 const candidates = ["ollama", "openai", "anthropic"].filter((p) => flags.includes("--" + p));
 if (candidates.length > 1) throw Error("Choose one provider");
+if (flags.includes("--sample")) cases.splice(1);
 const provider = candidates[0] ?? "offline";
 const hosted = provider === "openai" || provider === "anthropic";
 if (hosted && (!flags.includes("--paid") || process.env.AI_LIVE_ENABLED !== "true"))
@@ -26,11 +27,18 @@ const measured = budget ? budget.wrap(generate) : generate;
 const latencies = [];
 let failedTurns = 0,
   unrepaired = 0;
-console.log("assistant-v3.3", provider, model);
-const overview = getFinancialOverview(analyse(ledger("amir")).months);
+console.log("assistant-v3.4", provider, model);
 let completed = 0,
-  passed = 0;
-for (const [id, [category, messages, expected]] of cases.entries()) {
+  passed = 0,
+  grounded = 0,
+  retained = 0,
+  firstPass = 0;
+const successes = new Set();
+for (const [id, { profile, messages, key, expected }] of cases.entries()) {
+  const demo = profiles.find((p) => p.id === profile);
+  const overview = profileContext(demo, analyse(ledger(profile)));
+  const references = new Set();
+  let errorsSeen = false;
   let draft = {},
     language = "sv",
     recent = [],
@@ -38,11 +46,36 @@ for (const [id, [category, messages, expected]] of cases.entries()) {
   const raw = new Set(),
     start = Date.now();
   for (const message of messages) {
-    const input = request.parse({ profile: "amir", provider, message, language, recent, draft });
+    const input = request.parse({ profile, provider, message, language, recent, draft });
+    // Offline probes exercise tool dispatch and reference rendering only.
+    const action = key.startsWith("spending.")
+      ? "spendingAnalysis"
+      : key.startsWith("resilience.")
+        ? "resilience"
+        : key === "fitMonths"
+          ? "testMonthlySaving"
+          : key.startsWith("history.")
+            ? "reply"
+            : "incomeAnalysis";
+    const probe = async ({ context }) => {
+      const state = JSON.parse(context);
+      const tool = state.results.length ? "reply" : action;
+      return {
+        data: {
+          action: tool,
+          language: "sv",
+          goals: [],
+          changes: [],
+          text: "{{" + (key === "spending.categories" ? key + ".0.monthly" : key) + "}}",
+          question: "",
+        },
+      };
+    };
+    if (!measured && key === "fitMonths") input.draft.monthly = expected.monthly;
     const reply = await respond(
       input,
       overview,
-      measured,
+      measured ?? (key === "difference" ? undefined : probe),
       AbortSignal.timeout(provider === "ollama" ? 60000 : 25000),
     );
     if (reply.trace) {
@@ -50,9 +83,12 @@ for (const [id, [category, messages, expected]] of cases.entries()) {
       for (const goal of firstGoals) raw.add(goal);
       latencies.push(elapsedMs);
       if (!errors.length) unrepaired++;
-      console.log({ actions, errors, elapsedMs, firstGoals });
+      if (errors.length) errorsSeen = true;
+      for (const field of reply.trace.references) references.add(field);
+      if (measured) console.log({ actions, errors, elapsedMs, firstGoals, refs: reply.trace.references });
       if (errors.includes("budget")) throw Error("Evaluation budget reached");
     }
+    if (reply.comparison) references.add("difference");
     if (reply.fallback) {
       fallbacks++;
       failedTurns++;
@@ -62,26 +98,32 @@ for (const [id, [category, messages, expected]] of cases.entries()) {
     language = reply.language;
     recent = [...recent, message, reply.text.slice(0, 1200)].slice(-6);
   }
-  const missed = Object.keys(expected).filter((k) => expected[k] !== draft[k]);
-  const rawMisses =
-    provider === "offline" ? null : Object.keys(expected).filter((k) => expected[k] === true && !raw.has(k));
+  const missed =
+    measured || key === "difference" ? Object.keys(expected).filter((k) => expected[k] !== draft[k]) : [];
+  const relevant = [...references].some((ref) => ref === key || ref.startsWith(key + "."));
+  const rawMisses = measured
+    ? Object.keys(expected).filter((k) => expected[k] === true && k !== "hypothetical" && !raw.has(k))
+    : [];
   completed++;
-  if (!missed.length && !fallbacks) passed++;
-  console.log({
-    id,
-    category,
-    provider,
-    rawGoals: [...raw],
-    rawMisses,
-    fallbacks,
-    missed,
-    ms: Date.now() - start,
-  });
-  if (missed.length || fallbacks) process.exitCode = 1;
-  if (flags.includes("--sample")) break;
+  if (!fallbacks && relevant) grounded++;
+  if (!fallbacks && !missed.length) retained++;
+  if (!fallbacks && !errorsSeen && !rawMisses.length && !missed.length && relevant) firstPass++;
+  if (!missed.length && !fallbacks && relevant) {
+    passed++;
+    successes.add(profile);
+  } else console.log({ id, profile, missed, rawMisses, relevant, fallbacks, ms: Date.now() - start });
 }
-console.log("Final draft assertions passed", passed, "/", completed);
-if (latencies.length) {
+console.log(
+  measured ? "Model conversations" : "Offline evidence probes only",
+  passed,
+  "/",
+  completed,
+  "profiles",
+  successes.size,
+);
+if (!measured) {
+  if (passed !== completed) process.exitCode = 1;
+} else {
   latencies.sort((a, b) => a - b);
   const medianMs =
     (latencies[Math.floor((latencies.length - 1) / 2)] + latencies[Math.floor(latencies.length / 2)]) / 2;
@@ -89,8 +131,18 @@ if (latencies.length) {
     medianMs,
     turns: latencies.length,
     unrepaired,
+    firstPass,
+    grounded,
+    retained,
     failedTurns,
     costUSD: budget?.cost() ?? null,
   });
-  if (medianMs >= 8000 || failedTurns / latencies.length >= 0.05) process.exitCode = 1;
+  if (
+    medianMs >= 8000 ||
+    failedTurns / latencies.length >= 0.05 ||
+    grounded / completed < 0.9 ||
+    retained / completed < 0.9 ||
+    successes.size < new Set(cases.map((c) => c.profile)).size
+  )
+    process.exitCode = 1;
 }

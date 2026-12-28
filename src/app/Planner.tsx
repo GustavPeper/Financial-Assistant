@@ -110,7 +110,7 @@ function Conversation({ history, engines, basis }: Props) {
       </select>
     </label>
     {provider !== "guided" && <p className="hint">{provider === "ollama" ?
-      "Ollama tolkar dina frågor lokalt. Sparrum räknar på din plan." : "Ditt svar och en kort sammanfattning av planen skickas till den valda tjänsten och kan kosta pengar."}</p>}
+      "Ollama tolkar dina frågor lokalt. Gurr räknar på din plan." : "Ditt svar och en kort sammanfattning av planen skickas till den valda tjänsten och kan kosta pengar."}</p>}
     {basis && budget && <details>
       <summary>Utgifter och minskningar per månad</summary>
       <table><thead><tr><th>Kategori</th><th>Snitt 2025</th><th>Minska med</th></tr></thead>

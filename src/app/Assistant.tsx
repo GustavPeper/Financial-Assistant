@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
 import type { respond } from "@/lib/assistant";
-import type { Draft, Saved } from "@/lib/plan";
+import { IndependentPlan, IndependentSummary, labels } from "./IndependentPlan";
+import { simpleDraft, type SimplePlan, type Draft, type Saved } from "@/lib/plan";
 import type { Engine } from "@/lib/ai/interpret";
 import styles from "./assistant.module.css";
 
@@ -42,10 +43,12 @@ function Summary({ p }: { p: NonNullable<Reply["plan"]> }) {
 }
 export default function Assistant({
   profile,
+  introduction,
   engines,
   connected,
 }: {
   profile: string;
+  introduction: string;
   engines: Engine[];
   connected: boolean;
 }) {
@@ -59,8 +62,9 @@ export default function Assistant({
   const [message, setMessage] = useState("");
   const [recent, setRecent] = useState<string[]>([]);
   const [draft, setDraft] = useState<Draft>({});
+  const [beforeScenario, remember] = useState<{ draft: Draft; recent: string[]; reply?: Reply }>();
   const [reply, setReply] = useState<Reply>();
-  const [choice, choose] = useState<"A" | "B" | "delete">();
+  const [choice, choose] = useState<"A" | "B" | "delete" | SimplePlan>();
   useEffect(() => {
     if (!connected) return;
     const controller = new AbortController();
@@ -90,9 +94,15 @@ export default function Assistant({
       });
       if (answer.fallback) {
         setRetry({ text, base, history });
-        setError("AI-svaret kunde inte verifieras. Ditt utkast är oförändrat.");
+        setError(
+          "failure" in answer && answer.failure === "budget"
+            ? "AI-budgeten saknas eller räcker inte. Ditt utkast är oförändrat."
+            : "AI-svaret kunde inte verifieras. Ditt utkast är oförändrat.",
+        );
         return;
       }
+      if (answer.draft.hypothetical && !base.hypothetical) remember({ draft: base, recent: history, reply });
+      else if (!answer.draft.hypothetical) remember(undefined);
       setRecent([...history, text, answer.text.slice(0, 1200)].slice(-6));
       setReply(answer);
       setDraft(answer.draft);
@@ -115,13 +125,18 @@ export default function Assistant({
           profile,
           choice === "delete"
             ? { action: "delete", ...current }
-            : { action: saved ? "replace" : "save", ...current, data: { ...reply?.plan, choice } },
+            : {
+                action: saved ? "replace" : "save",
+                ...current,
+                data: typeof choice === "object" ? choice : { ...reply?.plan, choice },
+              },
         ),
       );
       setRetry(undefined);
       choose(undefined);
       setReply(undefined);
       setDraft({});
+      remember(undefined);
       setRecent([]);
       setMessage("");
     } catch (e) {
@@ -131,26 +146,47 @@ export default function Assistant({
     }
   }
   const plan = reply?.plan;
+  const independent = simpleDraft(draft);
   return (
-    <section className={styles.chat} aria-label="Sparassistent">
-      <h2>Vad vill du spara till?</h2>
+    <section className={styles.chat} aria-label="Sparassistent Gurr">
+      <h2>Prata med Gurr</h2>
+      {!recent.length && <p>{introduction}</p>}
       <p>Berätta på svenska eller engelska. Använd bara påhittade uppgifter.</p>
       {saved && (
         <div className={styles.saved}>
           <strong>
-            Sparad plan {saved.data.choice} · {saved.confirmedAt.slice(0, 10)} · version {saved.version}
+            Sparad plan {"etf" in saved.data ? saved.data.choice : labels[saved.data.choice]} ·{" "}
+            {saved.confirmedAt.slice(0, 10)} · version {saved.version}
           </strong>
-          <p>
-            {kr(saved.data.monthly)}/mån i {saved.data.months} månader. Först buffert till{" "}
-            {kr(saved.data.target)}, sedan {kr(saved.data.choice === "B" ? saved.data.etf : 0)}/mån i ETF och
-            resten till bostad. Har något ändrats?
-          </p>
-          <Summary p={saved.data} />
+          {"etf" in saved.data ? (
+            <>
+              <p>
+                {kr(saved.data.monthly)}/mån i {saved.data.months} månader. Först buffert till{" "}
+                {kr(saved.data.target)}, sedan {kr(saved.data.choice === "B" ? saved.data.etf : 0)}/mån i ETF
+                och resten till bostad. Har något ändrats?
+              </p>
+              <Summary p={saved.data} />
+            </>
+          ) : (
+            <>
+              <IndependentSummary plan={saved.data} />
+              <p>Har något ändrats?</p>
+            </>
+          )}
           <button
             disabled={busy}
             onClick={() => {
               const { choice, ...base } = saved.data;
-              void send("Visa plan " + choice, { ...base, priority: choice }, []);
+              if (choice === "A" || choice === "B")
+                void send("Visa plan " + choice, { ...base, priority: choice, strategy: "combined" }, []);
+              else {
+                setDraft({ ...base, strategy: choice });
+                setReply(undefined);
+                setRecent([]);
+                choose(undefined);
+                setRetry(undefined);
+                setMessage("");
+              }
             }}
           >
             Utgå från sparad plan
@@ -203,7 +239,7 @@ export default function Assistant({
                     </p>
                     {!!row.reserveGap && <p>Saknas till buffert {kr(row.reserveGap)}</p>}
                     {row.shortfall !== null && <p>Saknas till bostad {kr(row.shortfall)}</p>}
-                    {connected && (
+                    {connected && !draft.hypothetical && (
                       <button disabled={busy} onClick={() => choose(id)}>
                         Välj plan {id}
                       </button>
@@ -218,19 +254,55 @@ export default function Assistant({
             </p>
           </>
         )}
+        {draft.hypothetical && (
+          <p>
+            Räkneexempel · ange vad du vill behålla innan du sparar.
+            {beforeScenario && (
+              <button
+                disabled={busy}
+                onClick={() => {
+                  setDraft(beforeScenario.draft);
+                  setRecent(beforeScenario.recent);
+                  setReply(beforeScenario.reply);
+                  remember(undefined);
+                  setRetry(undefined);
+                  setError("");
+                  choose(undefined);
+                }}
+              >
+                Tillbaka till tidigare utkast
+              </button>
+            )}
+          </p>
+        )}
+        {independent && (
+          <div className={styles.saved}>
+            <strong>{labels[independent.choice]}</strong>
+            <IndependentSummary plan={independent} />
+            {connected && (
+              <button disabled={busy} onClick={() => choose(independent)}>
+                Välj den här planen
+              </button>
+            )}
+          </div>
+        )}
         {choice && (
           <div>
+            {typeof choice === "object" && <IndependentSummary plan={choice} />}
             <p>
-              {choice === "delete"
-                ? "Ta bort den sparade planen?"
-                : "Jag bekräftar att " +
-                  kr(plan!.monthly) +
-                  " per månad är hållbart och vill " +
-                  (saved ? "ersätta min plan med " : "spara ") +
-                  choice +
-                  "."}
+              {typeof choice === "object"
+                ? "Jag har kontrollerat beloppen och vill " +
+                  (saved ? "ersätta min sparade plan." : "spara planen.")
+                : choice === "delete"
+                  ? "Ta bort den sparade planen?"
+                  : "Jag bekräftar att " +
+                    kr(plan!.monthly) +
+                    " per månad är hållbart och vill " +
+                    (saved ? "ersätta min plan med " : "spara ") +
+                    choice +
+                    "."}
             </p>
-            <button disabled={busy} onClick={confirm}>
+            <button disabled={busy || (!connected && choice !== "delete")} onClick={confirm}>
               Bekräfta {choice === "delete" ? "borttagning" : saved ? "ersättning" : "sparande"}
             </button>
             <button disabled={busy} onClick={() => choose(undefined)}>
@@ -263,7 +335,7 @@ export default function Assistant({
         }}
       >
         <input
-          aria-label="Meddelande till sparassistenten"
+          aria-label="Meddelande till sparassistenten Gurr"
           placeholder="Jag har börjat jobba och vill spara …"
           maxLength={800}
           value={message}
@@ -295,8 +367,14 @@ export default function Assistant({
           ))}
         </select>
       </label>
+      {connected && !choice && (
+        <IndependentPlan key={JSON.stringify(draft)} draft={draft} busy={busy} review={choose} />
+      )}
       {provider !== "offline" && (
-        <p>Text, utkast, senaste meddelanden och historiskt snitt skickas till {provider}.</p>
+        <p>
+          Text, utkast, senaste meddelanden och summerad profilhistorik skickas till {provider}.
+          {provider !== "ollama" && " API-anrop kan kosta pengar."}
+        </p>
       )}
     </section>
   );

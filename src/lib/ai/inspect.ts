@@ -6,13 +6,13 @@ type RecordOfRun = {
   trace: Awaited<ReturnType<typeof run>>["trace"];
 };
 const cache = globalThis as typeof globalThis & {
-  sparrumTraces?: RecordOfRun[];
+  gurrTraces?: RecordOfRun[];
 };
 
 export function traces() {
   if (process.env.NODE_ENV !== "development")
     return [];
-  return cache.sparrumTraces ??= [];
+  return cache.gurrTraces ??= [];
 }
 
 export function record(profile: string, trace: RecordOfRun["trace"]) {

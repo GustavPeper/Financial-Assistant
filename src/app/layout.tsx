@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Sparrum · Min översikt",
+  title: "Gurr · Min översikt",
   description: "Utforska sex fiktiva vardagsekonomier i Sverige.",
   robots: { index: false, follow: false },
 };

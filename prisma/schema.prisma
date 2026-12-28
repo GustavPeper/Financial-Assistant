@@ -35,6 +35,13 @@ model FinancialPlan {
   confirmedAt DateTime    @default(now())
 }
 
+model ChatSpend {
+  month          String @id
+  committedMicro BigInt @default(0)
+  inputTokens    BigInt @default(0)
+  outputTokens   BigInt @default(0)
+}
+
 model Transaction {
   profileId String
   profile   DemoProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)

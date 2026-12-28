@@ -1,4 +1,4 @@
-# Running and studying Sparrum
+# Running and studying Gurr
 
 Use Node 24, PowerShell and the Git root. For first-time installation follow the README. If Phase 1 is already installed, stop the development server and use these commands with the dedicated local demo database.
 

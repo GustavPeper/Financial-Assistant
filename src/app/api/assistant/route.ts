@@ -6,7 +6,9 @@ import { profiles } from "@/lib/demo";
 import { source } from "@/lib/source";
 import { analyse } from "@/lib/finance";
 import { database } from "@/lib/db";
-import { financialPlan, getFinancialOverview } from "@/lib/plan";
+import { profileContext } from "@/lib/profile-context";
+import { boundedTransport, meteredChat } from "@/lib/ai/chat-budget";
+import { storedPlan as financialPlan } from "@/lib/plan";
 
 export const runtime = "nodejs";
 const control = z.strictObject({ profile: z.string(), action: z.literal("read") });
@@ -62,9 +64,20 @@ export async function POST(req: Request) {
     if (input.provider !== "offline" && !available(process.env).includes(input.provider)) return fail(403);
     const data = await source(profile);
     if (!data) return fail(404);
-    const history = getFinancialOverview(analyse(data.transactions).months);
+    const history = profileContext(profile, analyse(data.transactions));
+    const hosted = input.provider === "openai" || input.provider === "anthropic";
+    if (hosted && !process.env.DATABASE_URL) return fail(503);
     const generate =
-      input.provider === "offline" ? undefined : assistantProvider(input.provider, process.env);
+      input.provider === "offline"
+        ? undefined
+        : hosted
+          ? meteredChat(
+              database(),
+              process.env[input.provider.toUpperCase() + "_MODEL"] ?? "",
+              Number(process.env.ASSISTANT_CHAT_MONTHLY_USD),
+              assistantProvider(input.provider, process.env, boundedTransport),
+            )
+          : assistantProvider(input.provider, process.env);
     const timeout = input.provider === "ollama" ? 60000 : 25000;
     const answer = await respond(
       input,

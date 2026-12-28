@@ -1,4 +1,4 @@
-# Sparrum agent guide
+# Gurr agent guide
 
 Build a Swedish learning app for people who want a simple way to save. Keep the scope of each task small and explain important engineering choices so the developer can learn from them.
 

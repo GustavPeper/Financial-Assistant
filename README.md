@@ -1,10 +1,14 @@
-# Financial Assistant · Sparrum
+# Gurr
 
 A Swedish-language learning project for AI engineering. The first screen switches between fictional Swedish households and shows monthly cash flow. Six households share 10,092 synthetic transactions from 2023–2025. Select **Analysera min ekonomi** to see a Swedish explanation with expandable evidence. The default mock uses the actual selected ledger. No real bank credentials, model keys, financial recommendations or external services are needed.
 
 ## Planning with Phase 3
 
-For Phase 3 try **Planera mitt sparande** with Amir or **Få ekonomin i balans** with Noel. See [guided conversations, Ollama and hosted model setup](docs/conversational-planning.md). No additional database migration is needed for Phase 3.
+Try **Prata med Gurr** with any profile, **Planera mitt sparande** with Amir or **Få ekonomin i balans** with Noel. See [profile chat and spending limits](docs/plans/profile-chat.md) and [guided conversations](docs/conversational-planning.md).
+
+## Private OpenAI session on Windows
+
+After local setup, configure the model and monthly chat cap as described in the profile chat guide. With PostgreSQL running, use `npm.cmd run dev:openai` instead of `npm.cmd run dev`. Paste your key at the masked PowerShell prompt and press Enter. Gurr supplies it to the local development server for this session only. Stop the server with Ctrl+C. Keep the key out of chat, command arguments and synced files. Sending a hosted message can incur charges.
 
 ## Upgrading from Phase 1
 

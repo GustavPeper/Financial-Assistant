@@ -1,4 +1,4 @@
-# Reading Sparrum's figures
+# Reading Gurr's figures
 
 All records are fictional SEK transactions in 2023–2025. The first screen reports the last observed month of 2025. The analysis summarizes observed months in 2025 and uses earlier years for comparisons. Amounts in code are integer öre, expenses are negative postings and calendar dates use UTC date parts to avoid time-zone shifts. Amounts displayed as spending have the opposite sign.
 
