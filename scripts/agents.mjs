@@ -32,10 +32,13 @@ await step("Graphify", () => {
   graph("update", ".");
 });
 
+const { skills: locked } = JSON.parse(readFileSync("skills-lock.json", "utf8"));
 for (const [source, ...skills] of [
   ["obra/superpowers", "*"],
   ["pbakaus/impeccable", "impeccable"],
-  ["emilkowalski/skills", "emil-design-eng"],
+  ["emilkowalski/skills", "emil-design-eng", "review-animations"],
+  ["nextlevelbuilder/ui-ux-pro-max-skill", "ui-ux-pro-max"],
+  ["anthropics/skills", "frontend-design"],
   ["forrestchang/andrej-karpathy-skills", "karpathy-guidelines"],
   ["prisma/skills", "prisma-cli", "prisma-client-api", "prisma-orm-setup"],
   ["superdesigndev/superdesign-skill", "superdesign"],
@@ -43,7 +46,10 @@ for (const [source, ...skills] of [
   await step(source, () => {
     const agents = source === "obra/superpowers" && process.argv.includes("--codex-superpowers")
       ? ["claude-code"] : ["codex", "claude-code"];
-    npx("skills@latest", "add", source, "--skill", ...skills, "--agent", ...agents, "--copy", "-y");
+    // Keep review-animations available even after its upstream merger.
+    const entry = locked[skills[0] === "*" ? "using-superpowers" : skills[0]];
+    const target = entry?.source === source && entry.commit ? source + "@" + entry.commit : source;
+    npx("skills@1.12.2", "add", target, "--skill", ...skills, "--agent", ...agents, "--copy", "-y");
   });
 }
 

@@ -8,8 +8,13 @@ import {opening,profileContext} from "@/lib/profile-context";
 import Assistant from "./Assistant";
 import { recoveryBasis } from "@/lib/recovery";
 import { available } from "@/lib/ai/interpret";
+import Journey from "./Journey";
 
 export const dynamic = "force-dynamic";
+export async function generateMetadata({ searchParams }: { searchParams: Promise<{ profil?: string }> }) {
+  if ((await searchParams).profil) return {};
+  return { title: "Gurr · Din sparplan", description: "Skapa en enkel sparplan och följ den månad för månad." };
+}
 const currency = new Intl.NumberFormat("sv-SE", { maximumFractionDigits: 2 });
 const money = (ore: number) => currency.format(ore / 100) + " kr";
 const labels = ["Jan", "Feb", "Mar", "Apr", "Maj", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dec"];
@@ -18,6 +23,7 @@ export default async function Home({ searchParams }: {
   searchParams: Promise<{ profil?: string }>;
 }) {
   const { profil } = await searchParams;
+  if (!profil) return <Journey />;
   const selected = profiles.find(p => p.id === profil) ?? profiles[0];
   const connected = Boolean(process.env.DATABASE_URL);
   const data = await source(selected);

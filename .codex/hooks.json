@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "graphify hook-check"
+            "command": "node scripts/graph.mjs hook-check"
           }
         ]
       }

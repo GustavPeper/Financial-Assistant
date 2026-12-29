@@ -48,6 +48,15 @@
       "source": "obra/superpowers",
       "sourceType": "github"
     },
+    "frontend-design": {
+      "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+      "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
+      "installMode": "copy",
+      "ref": "719bc4d770751e89b8937629f83a2f87bcdef070",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
     "impeccable": {
       "commit": "863e10a921be9122f24ed11539c09cc093e3e1b6",
       "computedHash": "f34f224228e2b70c9d32ea14a2ccf90363811e55936fe1f43e7b6d81b966023e",
@@ -104,6 +113,15 @@
       "source": "obra/superpowers",
       "sourceType": "github"
     },
+    "review-animations": {
+      "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "computedHash": "8215466a2b0eda64c03974209488d6e084623e7e867d59180f63cc4f0f794338",
+      "installMode": "copy",
+      "ref": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "skillPath": "skills/review-animations/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
     "subagent-driven-development": {
       "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
       "computedHash": "a0ffb1420e28c615ca447f4c8c74f27da5b8668d725d3e27a83dcadcb8d7aa72",
@@ -134,6 +152,15 @@
       "installMode": "copy",
       "skillPath": "skills/test-driven-development/SKILL.md",
       "source": "obra/superpowers",
+      "sourceType": "github"
+    },
+    "ui-ux-pro-max": {
+      "commit": "c5bf3c9af7498dd38ffc0cf74b3c244208d42ea6",
+      "computedHash": "c0ef2d65d90faebbd6e7a6b2a3a0345f88c514d0e457f055dcafe3b90755c89c",
+      "installMode": "copy",
+      "ref": "c5bf3c9af7498dd38ffc0cf74b3c244208d42ea6",
+      "skillPath": ".claude/skills/ui-ux-pro-max/SKILL.md",
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
       "sourceType": "github"
     },
     "using-git-worktrees": {

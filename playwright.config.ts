@@ -10,5 +10,5 @@ export default defineConfig({
   testDir: "./tests",
   testMatch: "**/*.spec.ts",
   use: { baseURL },
-  webServer: { env: { AI_PROVIDER: "mock", AI_LIVE_ENABLED: "false", DATABASE_URL: disposable }, command: "npm run dev -- --port 3100", url: baseURL, timeout: 120000 },
+  webServer: { env: { AI_PROVIDER: "mock", AI_LIVE_ENABLED: "false", OLLAMA_MODEL: "", DATABASE_URL: disposable }, command: "npm run dev -- --port 3100", url: baseURL, timeout: 120000 },
 });

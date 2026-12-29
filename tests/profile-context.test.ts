@@ -17,7 +17,7 @@ const input = {
   recent: [],
   provider: "openai",
 } as const;
-const step = { language: "en", text: "", question: "", goals: [], changes: [], action: "reply" };
+const step = { language: "sv", text: "", question: "", goals: [], changes: [], action: "reply" };
 const signal = new AbortController().signal;
 test("all six profiles get independent dated evidence and coverage", () => {
   assert.equal(new Set(contexts.map(opening)).size, 6);
@@ -74,13 +74,13 @@ test("history guides the opening prompt without turning into confirmed income", 
       return {
         data: {
           ...step,
-          text: "In {{history.year}} you had {{history.deficitMonths}} with a shortfall. Your target fit {{fitMonths}}.",
+          text: "Under {{history.year}} gick du minus i {{history.deficitMonths}}. Målet rymdes i {{fitMonths}}.",
         },
       };
     },
     signal,
   );
-  assert.match(r.text, /2025.*6 months.*months/);
+  assert.match(r.text, /2025.*6 månader.*månader/);
   assert.equal(r.evidence.fitMonths, historicalFit(contexts[2], 400000).fitMonths);
   assert.ok(r.evidence.flexibleTotal < r.evidence.fixedTotal);
   assert.equal(r.plan, undefined);
@@ -110,8 +110,8 @@ test("model can change topics without requesting a deposit or risk profile", asy
     async () => ({
       data: {
         ...step,
-        text: "Let's protect travel.",
-        question: "Which expense could change?",
+        text: "Vi behåller resebudgeten.",
+        question: "Vilken utgift skulle kunna ändras?",
         changes: [
           { quote: "Keep travel", value: "protectTravel", operation: "set", field: "constraint" },
           { quote: "recovery plan", value: "recovery", operation: "set", field: "strategy" },
@@ -126,7 +126,7 @@ test("model can change topics without requesting a deposit or risk profile", asy
     async ({ context }) => {
       assert.equal(JSON.parse(context).draft.constraint, "protectTravel");
       assert.equal(JSON.parse(context).missing, undefined);
-      return { data: { ...step, text: "We can look at that too." } };
+      return { data: { ...step, text: "Vi kan titta på det också." } };
     },
     signal,
   );

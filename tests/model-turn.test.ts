@@ -18,9 +18,9 @@ const input = request.parse({
 });
 const reply = {
   action: "reply",
-  text: "Congratulations on your new position!",
-  question: "How much do you take home after tax?",
-  language: "en",
+  text: "Grattis till jobbet!",
+  question: "Hur mycket får du efter skatt?",
+  language: "sv",
   goals: [],
   changes: [],
 };
@@ -69,7 +69,7 @@ test("model runs the original journey through tools and revises without guided e
       return {
         data: {
           ...reply,
-          text: i >= 10 ? "You could set aside {{A.home}} for the home." : "Let's look at the next step.",
+          text: i >= 10 ? "Du kan lägga {{A.home}} till bostaden." : "Vi tittar på nästa steg.",
         },
       };
     });
@@ -78,7 +78,7 @@ test("model runs the original journey through tools and revises without guided e
     if (i === 2) assert.equal(answer.evidence.capacity, 1050000);
     if (i === 10) {
       assert.equal(answer.comparison?.B.invested, 5800000);
-      assert.match(answer.text, /600,000 kr/);
+      assert.match(answer.text, /600\s000 kr/);
     }
     draft = answer.draft;
   }

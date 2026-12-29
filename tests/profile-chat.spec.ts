@@ -10,8 +10,8 @@ test("local profile opening makes no inference requests and discards another pro
     sent.push(body.profile);
     return route.fulfill({
       json: {
-        text: "Consider a slower month.",
-        language: "en",
+        text: "Tänk på månader med lägre inkomster.",
+        language: "sv",
         draft: { strategy: "flexible", monthly: 240000 },
       },
     });

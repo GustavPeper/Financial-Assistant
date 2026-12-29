@@ -9,6 +9,16 @@ Build a Swedish learning app for people who want a simple way to save. Keep the 
 3. Identify the observable outcome and a way to test it. Use [PLANS.md](PLANS.md) for substantial, cross-layer or uncertain changes. Keep ordinary fixes direct. Consult the installed Next.js docs in `node_modules/next/dist/docs/` when available.
 4. Reproduce bugs first. Implement one testable change at a time. Check the diff and run relevant tests. Report exact checks, failures and remaining uncertainty. Update docs when commands, data contracts or conventions change.
 
+## UI work
+
+Read [Gurr's design guidance](DESIGN.md) and use the relevant project skills automatically. For a small fix, limit the workflow to the affected behavior. For a new screen or redesign, follow the full sequence.
+
+1. Use Superpowers (`using-superpowers`) and `brainstorming` to clarify the user journey, constraints and acceptance criteria for substantial work.
+2. Consult `ui-ux-pro-max` for layouts, charts and accessibility patterns. Use `superdesign` for visual alternatives when appropriate. Get explicit permission before external generation or paid calls. Use synthetic content only and keep project code and private data local.
+3. Use `frontend-design` for composition and implementation, `impeccable` for hierarchy, typography and consistency, and `emil-design-eng` for component states and interactions.
+4. When motion changes, apply the `review-animations` standards in `.agents/skills/review-animations/STANDARDS.md`. The standalone Claude command requires manual invocation.
+5. Review the rendered result with `impeccable` and Playwright at desktop and narrow widths. Check Swedish copy, keyboard focus, chart alternatives and reduced motion. Run the UI checks below and use Superpowers `verification-before-completion` before reporting success.
+
 ## Boundaries
 
 - Next.js App Router, strict TypeScript, npm, Node runtime. Default to Server Components. Keep database and provider code server-side. No credentials in client bundles, logs, prompts, screenshots or commits.

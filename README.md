@@ -1,6 +1,10 @@
 # Gurr
 
-A Swedish-language learning project for AI engineering. The first screen switches between fictional Swedish households and shows monthly cash flow. Six households share 10,092 synthetic transactions from 2023–2025. Select **Analysera min ekonomi** to see a Swedish explanation with expandable evidence. The default mock uses the actual selected ledger. No real bank credentials, model keys, financial recommendations or external services are needed.
+Gurr is a Swedish learning project. Start at `/` and try “Jag vill spara 40 000 kr till en resa.” Choose **Fortsätt**. **Nej tack** keeps the prompt on the device and opens the simple planner. **Ja, analysera min ekonomi** starts a conversation using fictional User 1. Only enter fictional details. Reloading or **Börja om** clears the conversation and plan. No account is connected.
+
+With consent, `POST /api/journey/chat` requires `consent: true`, a message of up to 4,000 characters, a validated draft and up to six recent messages. It returns a Swedish reply, updated draft, monthly historical remainders and an optional proposal. The server selects the synthetic ledger. OpenAI gets aggregates, draft and messages only when enabled and metered. Without OpenAI, the guided demo accepts one amount per reply. Try **Nej**, **10000**, **20000**, **1000**. Open **Visa min sparplan**, change the total to 5000 and approve to explore ten months. A provider failure offers retry or the simple planner. The earlier prompt extraction endpoint is no longer called by the homepage.
+
+The household demos remain at `/?profil=sara`. Six households share 10,092 synthetic transactions from 2023–2025. Select **Analysera min ekonomi** to see a Swedish explanation with expandable evidence. The default mock uses the selected ledger.
 
 ## Planning with Phase 3
 

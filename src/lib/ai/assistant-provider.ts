@@ -7,11 +7,12 @@ export function assistantProvider(
   provider: Engine,
   env: Record<string, string | undefined>,
   transport = fetch,
+  contract: z.ZodObject = proposal,
 ): Generate {
   if (!available(env).includes(provider)) throw Error("Disabled");
   if (provider !== "ollama") {
     const prefix = provider.toUpperCase();
-    return sdk(provider, env[prefix + "_MODEL"]!, env[prefix + "_API_KEY"]!, transport, 1200, proposal);
+    return sdk(provider, env[prefix + "_MODEL"]!, env[prefix + "_API_KEY"]!, transport, 1200, contract);
   }
   const model = env.OLLAMA_MODEL || "qwen3:4b";
   if (/cloud/i.test(model)) throw Error("Local only");
@@ -26,7 +27,7 @@ export function assistantProvider(
         model,
         stream: false,
         think: false,
-        format: z.toJSONSchema(proposal),
+        format: z.toJSONSchema(contract),
         options: { temperature: 0, num_predict: 1200 },
         messages: [
           { role: "system", content: system },

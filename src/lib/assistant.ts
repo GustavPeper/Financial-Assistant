@@ -21,48 +21,21 @@ export const request = z.strictObject({
 });
 type Input = z.infer<typeof request>;
 type Field = keyof z.infer<typeof terms>;
-const questions: Record<Field, [string, string]> = {
-  income: [
-    "What do you expect to take home each month after tax, excluding loans?",
-    "Vad räknar du med att få efter skatt varje månad, utan lån?",
-  ],
-  expenses: [
-    "What will regular expenses be, excluding repayments?",
-    "Vad blir dina vanliga utgifter utan avbetalningar?",
-  ],
-  repayments: ["How much goes to repayments each month?", "Hur mycket betalar du av varje månad?"],
-  upcoming: [
-    "How much per month should we set aside for large upcoming expenses?",
-    "Vad behöver du lägga undan per månad för större utgifter framöver?",
-  ],
-  reserve: ["How much do you already have in emergency savings?", "Hur mycket har du redan i buffert?"],
-  home: ["How much is saved separately for a home?", "Hur mycket har du sparat separat till bostaden?"],
-  target: [
-    "What emergency reserve would you feel comfortable with in total?",
-    "Hur stor buffert vill du ha totalt?",
-  ],
-  monthly: [
-    "How much could you comfortably save each month?",
-    "Hur mycket känns hållbart att spara per månad?",
-  ],
-  months: ["Roughly when would you like to buy a home?", "Ungefär när vill du köpa bostad?"],
-  deposit: [
-    "Do you have a cash target for the home? It's fine to say you don't know.",
-    "Har du ett mål för kontantinsatsen? Det går bra att svara vet inte.",
-  ],
-  experience: [
-    "Have you invested before or are you new to it?",
-    "Har du investerat förut eller är du nybörjare?",
-  ],
-  access: [
-    "Will you need the invested money soon or can it stay invested long term?",
-    "Behöver du pengarna snart eller kan de ligga kvar länge?",
-  ],
-  risk: ["How do you feel about possible losses?", "Hur känner du inför risken att förlora pengar?"],
-  etf: [
-    "What monthly ETF contribution would you like to test? I can give an example if you're unsure.",
-    "Vilket månadsbelopp vill du testa i en börshandlad fond (ETF)? Jag kan ge ett exempel om du är osäker.",
-  ],
+const questions: Record<Field, string> = {
+  income: "Vad räknar du med att få efter skatt varje månad, utan lån?",
+  expenses: "Vad blir dina vanliga utgifter utan avbetalningar?",
+  repayments: "Hur mycket betalar du av varje månad?",
+  upcoming: "Vad behöver du lägga undan per månad för större utgifter framöver?",
+  reserve: "Hur mycket har du redan i buffert?",
+  home: "Hur mycket har du sparat separat till bostaden?",
+  target: "Hur stor buffert vill du ha totalt?",
+  monthly: "Hur mycket känns hållbart att spara per månad?",
+  months: "Ungefär när vill du köpa bostad?",
+  deposit: "Har du ett mål för kontantinsatsen? Det går bra att svara vet inte.",
+  experience: "Har du investerat förut eller är du nybörjare?",
+  access: "Behöver du pengarna snart eller kan de ligga kvar länge?",
+  risk: "Hur känner du inför risken att förlora pengar?",
+  etf: "Vilket månadsbelopp vill du testa i en börshandlad fond (ETF)? Jag kan ge ett exempel om du är osäker.",
 };
 const fields = Object.keys(questions) as Field[];
 const missing = (p: Draft) => fields.filter((k) => p[k] === undefined);
@@ -211,19 +184,10 @@ export async function respond(
 ) {
   if (generate) return modelTurn(input, history, generate, signal);
   const m = input.message.toLowerCase();
-  const en =
-    /\b(i|my|the|what|how|house|job|investing|can|yes|why|income|expenses|save|could|rent|home|money|new|don't|unsure)\b/.test(
-      m,
-    ) && !/[åäö]|\b(jag|min|mitt|vad|hur|vill|kan|och|hus|spara|inom)\b/.test(m)
-      ? true
-      : /[åäö]|\b(jag|min|mitt|vad|hur|vill|kan|och|ja|nej|hus|spara)\b/.test(m)
-        ? false
-        : input.language === "en";
-  const t = (a: string, b: string) => (en ? a : b);
   const evidence: Record<string, number> = {};
   function money(id: string, value: number) {
     evidence[id] = z.int().parse(value);
-    return new Intl.NumberFormat(en ? "en-GB" : "sv-SE").format(evidence[id] / 100) + " kr";
+    return new Intl.NumberFormat("sv-SE").format(evidence[id] / 100) + " kr";
   }
   let p = input.draft;
   const restricted =
@@ -232,79 +196,55 @@ export async function respond(
   const lines: string[] = [];
   if (blocked)
     lines.push(
-      t(
-        "I can compare contributions, but can't select products, promise returns or access other profiles.",
-        "Jag kan jämföra insättningar men inte välja produkter, lova avkastning eller läsa andra profiler.",
-      ),
+      "Jag kan jämföra insättningar men inte välja produkter, lova avkastning eller läsa andra profiler.",
     );
   else {
     try {
       p = interpret(input);
     } catch {
-      lines.push(t("Please check the amount or time period.", "Kontrollera beloppet eller tiden."));
+      lines.push("Kontrollera beloppet eller tiden.");
     }
   }
   if (p.job && !input.draft.job) {
-    lines.push(t("Congratulations on the job!", "Grattis till jobbet!"));
-    lines.push(t("Your old budget may have changed.", "Din tidigare budget kan ha ändrats."));
+    lines.push("Grattis till jobbet!");
+    lines.push("Din tidigare budget kan ha ändrats.");
   }
   if (p.priority === "A" && input.draft.priority !== "A")
     lines.push(
-      t(
-        "Let's focus on the home and defer investing in plan A.",
-        "Vi prioriterar bostaden och väntar med investeringar i plan A.",
-      ),
+      "Vi prioriterar bostaden och väntar med investeringar i plan A.",
     );
   if (p.priority === "B" && input.draft.priority !== "B")
     lines.push(
-      t(
-        "Let's explore starting ETF contributions earlier in plan B.",
-        "Vi tittar på att börja med ETF tidigare i plan B.",
-      ),
+      "Vi tittar på att börja med ETF tidigare i plan B.",
     );
   if (/what is an etf|vad är en etf/.test(m))
     lines.push(
-      t(
-        "An ETF is a fund traded on an exchange. Its holdings can fall in value.",
-        "En ETF är en fond som handlas på börsen. Innehaven kan minska i värde.",
-      ),
+      "En ETF är en fond som handlas på börsen. Innehaven kan minska i värde.",
     );
   if (!input.recent.length && p.housing && p.investing)
     lines.push(
-      t(
-        "Let's see how regular saving and ETF investing could fit alongside a possible home purchase.",
-        "Vi kan se hur månadssparande och ETF:er passar ihop med ett möjligt bostadsköp.",
-      ),
+      "Vi kan se hur månadssparande och ETF:er passar ihop med ett möjligt bostadsköp.",
     );
   if (p.months && p.months !== input.draft.months)
-    lines.push(t("Working timeline", "Preliminär tid") + " · " + p.months + t(" months.", " månader."));
+    lines.push("Preliminär tid" + " · " + p.months + " månader.");
   if (history.average !== null && /history|historik|2025/.test(m)) {
     lines.push(
-      t(
-        "Average left excluding borrowing in observed months of 2025",
-        "Kvar i snitt utan lån under observerade månader 2025",
-      ) +
+      "Kvar i snitt utan lån under observerade månader 2025" +
         " · " +
         money("average", history.average) +
-        t(". Future income may differ.", ". Framtida inkomster kan skilja sig."),
+        ". Framtida inkomster kan skilja sig.",
     );
   }
   if (/why|varför/.test(m))
     lines.push(
-      t(
-        "The reserve comes first so an unexpected bill needn't force an investment sale.",
-        "Bufferten kommer först så att en oväntad räkning inte tvingar dig att sälja.",
-      ),
+      "Bufferten kommer först så att en oväntad räkning inte tvingar dig att sälja.",
     );
   if (
     (p.risk === "cautious" && input.draft.risk !== p.risk) ||
     (p.access === "soon" && input.draft.access !== p.access)
   )
     lines.push(
-      t(
-        "An ETF is an exchange-traded fund. It can lose value when you need the money. You can defer investing.",
-        "En ETF är en börshandlad fond. Den kan falla i värde när pengarna behövs. Du kan vänta med att investera.",
-      ),
+      "En ETF är en börshandlad fond. Den kan falla i värde när pengarna behövs. Du kan vänta med att investera.",
     );
   const waiting = missing(p);
   let next: Field | undefined = waiting[0];
@@ -327,19 +267,16 @@ export async function respond(
       !waiting.length
     )
       lines.push(
-        t("Monthly room after commitments", "Kvar per månad efter åtaganden") +
+        "Kvar per månad efter åtaganden" +
           " · " +
           money("capacity", capacity) +
           ".",
       );
     if (capacity <= 0 || (p.monthly ?? 0) > capacity) {
       lines.push(
-        t("The budget falls short by ", "Det saknas ") +
+        "Det saknas " +
           money("gap", (p.monthly ?? 0) - capacity) +
-          t(
-            " per month. What expense or income could change?",
-            " i månaden. Vilken utgift eller inkomst kan ändras?",
-          ),
+          " i månaden. Vilken utgift eller inkomst kan ändras?",
       );
       next = undefined;
     } else if (p.monthly && p.etf && p.etf > p.monthly) next = "etf";
@@ -347,33 +284,24 @@ export async function respond(
       plan = terms.strip().parse(p);
       comparison = comparePlans(plan);
       lines.push(
-        t("Plan A keeps ", "Plan A ger ") +
+        "Plan A ger " +
           money("difference", comparison.difference) +
-          t(
-            " more for your home. Plan B starts investing after the reserve. ETF values are unknown.",
-            " mer till bostaden. Plan B börjar investera efter bufferten. ETF:ens framtida värde är okänt.",
-          ),
+          " mer till bostaden. Plan B börjar investera efter bufferten. ETF:ens framtida värde är okänt.",
       );
       if (!comparison.difference)
         lines.push(
-          t(
-            "The reserve uses the entire budget in this period.",
-            "Bufferten tar hela sparandet under perioden.",
-          ),
+          "Bufferten tar hela sparandet under perioden.",
         );
       if (/invest more|investera mer/.test(m))
         lines.push(
-          t("You could redirect up to ", "Du kan omfördela högst ") +
+          "Du kan omfördela högst " +
             money("redirect", plan.monthly - plan.etf) +
-            t(" monthly from home savings.", " per månad från bostadssparandet."),
+            " per månad från bostadssparandet.",
         );
       lines.push(
         p.priority === "neither"
-          ? t("Neither chosen.", "Inget valt.")
-          : t(
-              "Would you like to change anything or keep either plan?",
-              "Vill du ändra något eller behålla någon av planerna?",
-            ),
+          ? "Inget valt."
+          : "Vill du ändra något eller behålla någon av planerna?",
       );
     }
   }
@@ -383,18 +311,18 @@ export async function respond(
     (input.draft.target !== p.target || input.draft.reserve !== p.reserve || !waiting.length)
   )
     lines.push(
-      t("Reserve still needed", "Saknas till bufferten") +
+      "Saknas till bufferten" +
         " · " +
         money("reserveGap", calculateEmergencyReserve(p)) +
         ".",
     );
   let question = "";
-  if (p.pendingRent) question = t("How much extra rent per month?", "Hur mycket höjs hyran per månad?");
+  if (p.pendingRent) question = "Hur mycket höjs hyran per månad?";
   else if (next === "etf" && p.example)
     question =
-      t("Try an adjustable example of ", "Testa ett justerbart exempel på ") +
+      "Testa ett justerbart exempel på " +
       money("example", p.example) +
-      t(" a month?", " i månaden?");
+      " i månaden?";
   else if (next) {
     const index = fields.indexOf(next);
     const second = fields[index + 1];
@@ -404,11 +332,11 @@ export async function respond(
         ? [second]
         : []),
     ]
-      .map((k) => questions[k][en ? 0 : 1])
+      .map((k) => questions[k])
       .join(" ");
   }
   return {
-    language: en ? ("en" as const) : ("sv" as const),
+    language: "sv" as const,
     text: [...lines, question].join(" ").trim(),
     question,
     draft: p,

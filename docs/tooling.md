@@ -8,13 +8,30 @@ Use Node 24 LTS, Git, Python with venv and pip, and a shell with access to npm, 
 
 The script downloads third-party code at setup time. Review [the script](../scripts/agents.mjs) before running it. It installs project skill files, creates a Python environment and local CLIs in `.tools`, installs Chromium and adds the fastsh server to local MCP configs. Windows x64 and ARM64 are supported by this installer. Existing fastsh entries are preserved. No global command hooks are installed. Rerunning can refresh third-party skills. Review and retain the generated skills lockfile when available.
 
-Restart both agents. Check Codex with `/skills` and `/mcp`, and Claude Code with `/skills`, `/memory` and `/mcp`. Enable project MCP servers only after reviewing their commands. Log into Superdesign with `.\\.tools\\node_modules\\.bin\\superdesign.cmd login`. Initialize Impeccable in one agent using `$impeccable init` in Codex or `/impeccable init` in Claude. Reconcile generated design guidance with the Swedish product brief.
+Restart both agents. Check Codex with `/skills` and `/mcp`, and Claude Code with `/skills`, `/memory` and `/mcp`. Enable project MCP servers only after reviewing their commands.
+
+## UI skills
+
+Follow the [shared UI workflow](../AGENTS.md#ui-work). The installer copies skills to `.agents/skills/` for Codex and `.claude/skills/` for Claude Code. The tracked lockfile supplies UI revisions. Keep both Emil skills on the same revision because [upstream merged the standalone review command](https://github.com/emilkowalski/skills/commit/4d18fa4f080c007f8cee0c3f09ada306857c364a). Brainstorming comes with Superpowers. No additional plugin hooks are needed.
+
+Impeccable reads [product context](../PRODUCT.md) and [design guidance](../DESIGN.md). Keep them aligned with the [product brief](product.md). The first context check downloads the engine into the user cache. Run these checks from the Git root in PowerShell.
+
+```powershell
+.\.agents\skills\impeccable\scripts\impeccable.cmd context
+python -B -X utf8 .agents/skills/ui-ux-pro-max/scripts/search.py "keyboard focus" --domain ux -n 1
+.\.tools\node_modules\.bin\superdesign.cmd --version
+```
+
+For authorized external design work, sign in with `.\.tools\node_modules\.bin\superdesign.cmd login`. Ordinary checks require no account or generation.
 
 | Tool | When to use it |
 | --- | --- |
 | [Superpowers](https://github.com/obra/superpowers) | Scope, plan, test and debug sizeable changes. The script installs skills. Native plugin hooks are separate. |
 | [Impeccable](https://github.com/pbakaus/impeccable) | Audit hierarchy, contrast, typography and visual consistency. |
 | [Emil Design Engineering](https://github.com/emilkowalski/skills) | Review interactions, keyboard behavior and reduced motion. |
+| [Review Animations](https://github.com/emilkowalski/skills/tree/82d613b20ae1ef6e8c1951232d8f8edabf784f95/skills/review-animations) | Run `$review-animations` in Codex or `/review-animations` manually in Claude for a dedicated review. |
+| [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | Search local UX, chart and accessibility guidance with Python. |
+| [Frontend Design](https://github.com/anthropics/skills/tree/main/skills/frontend-design) | Build layouts and components within Gurr's visual language. |
 | [Karpathy guidelines](https://github.com/forrestchang/andrej-karpathy-skills) | State assumptions and keep diffs focused and verifiable. |
 | [Graphify](https://github.com/Graphify-Labs/graphify) | Map dependencies for every task. |
 | [Prisma skills](https://github.com/prisma/skills) | Use CLI, client API and ORM setup skills for PostgreSQL work. |

@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 test("switches fictional profiles and exposes the chart as a table", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?profil=sara");
   await expect(page.getByRole("heading", { name: "Sara i Uppsala" })).toBeVisible();
   await page.getByRole("link", { name: "Amir" }).click();
   await expect(page.getByRole("heading", { name: "Amir i Malmö" })).toBeVisible();
@@ -38,7 +38,7 @@ test("all six reports expose traceable numbers at mobile width", async ({ page }
 test("retry on mobile", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.route("**/api/analysis", route => route.fulfill({ status: 503 }));
-  await page.goto("/");
+  await page.goto("/?profil=sara");
   const analyse = page.getByRole("button", { name: "Analysera min ekonomi" });
   await expect(analyse).toBeEnabled();
   await analyse.press("Enter");

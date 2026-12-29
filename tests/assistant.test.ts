@@ -33,8 +33,9 @@ async function run(messages: string[]) {
 }
 test("multi-goal opening and contribution-only revision", async () => {
   const start = await run([original]);
-  assert.match(start.text, /after tax/);
-  assert.match(start.text, /expenses/);
+  assert.equal(start.language, "sv");
+  assert.match(start.text, /efter skatt/);
+  assert.match(start.text, /utgifter/);
   assert.equal(start.draft.tentative, true);
   assert.equal(start.draft.income, undefined);
   const a = await run(journey);

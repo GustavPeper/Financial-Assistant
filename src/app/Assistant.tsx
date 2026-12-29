@@ -151,7 +151,7 @@ export default function Assistant({
     <section className={styles.chat} aria-label="Sparassistent Gurr">
       <h2>Prata med Gurr</h2>
       {!recent.length && <p>{introduction}</p>}
-      <p>Berätta på svenska eller engelska. Använd bara påhittade uppgifter.</p>
+      <p>Gurr svarar på svenska. Använd bara påhittade uppgifter.</p>
       {saved && (
         <div className={styles.saved}>
           <strong>

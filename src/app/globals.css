@@ -1,40 +1,40 @@
 * { box-sizing: border-box }
-:focus-visible {outline:3px solid #995300;outline-offset:4px}
-::selection { background:#dbf8bc;color:#143f38 }
+:focus-visible {outline:3px solid #b2afff;outline-offset:4px}
+::selection { background:#4c488a;color:#f7f7ff }
 main .summary { margin-bottom:0 }
 .balance,.action {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .balance {padding-top:18px;font-size:15px;font-variant-numeric:tabular-nums}
 main .analysis, main .history {padding-block:26px}
 .action {gap:18px}
-button {border:none;border-radius:32px;background:#164b42;color:white;font:600 16px system-ui;padding:15px 24px;cursor:pointer}
-button:disabled {background:#49625e;cursor:progress}
-@media(hover:hover){button:hover:not(:disabled){background:#0b342d}}
+button {border:none;border-radius:32px;background:#fff;color:#090910;font:600 16px system-ui;padding:15px 24px;cursor:pointer}
+button:disabled {background:#88899b;cursor:progress}
+@media(hover:hover){button:hover:not(:disabled){background:#dfdfff}}
 @media(prefers-reduced-motion:no-preference){
  button {transition:transform 150ms ease-out,background 150ms}
  button:active {transform:scale(.97)}
  .report {animation:reveal 220ms ease-out}
  @keyframes reveal {from{opacity:0;transform:translateY(4px)}}
 }
-main .intro {font:normal clamp(22px,3vw,28px)/1.35 Georgia,serif;color:#143f38;margin:24px 0 8px;max-width:48ch}
-.report article {margin-top:16px;border-top:1px solid #d5dacd;padding-top:16px}
+main .intro {font:normal clamp(22px,3vw,28px)/1.35 system-ui, sans-serif;color:#f7f7ff;margin:24px 0 8px;max-width:48ch}
+.report article {margin-top:16px;border-top:1px solid #363647;padding-top:16px}
 .report strong {display:inline;font-size:inherit;letter-spacing:normal}
 .report h3 {margin:0;font-size:17px}
 .report p {max-width:68ch}
-.report aside {background:#edf5e3;border-radius:16px;padding:20px;margin-block:16px}
+.report aside {background:#242434;border-radius:16px;padding:20px;margin-block:16px}
 .table {overflow:auto}
-.planner {border-top:1px solid #d5dacd;margin-top:22px;padding-top:12px}
+.planner {border-top:1px solid #363647;margin-top:22px;padding-top:12px}
 .planner > summary {font-size:17px}
 .planner .exchange {max-height:22rem;overflow:auto;overflow-wrap:anywhere;padding-right:6px}
-.exchange p {max-width:60ch;color:#143f38;padding-block:8px;white-space:pre-line}
-.exchange .answer {width:fit-content;margin-left:auto;background:#edf5e3;border-radius:16px;padding:10px 16px}
+.exchange p {max-width:60ch;color:#f7f7ff;padding-block:8px;white-space:pre-line}
+.exchange .answer {width:fit-content;margin-left:auto;background:#242434;border-radius:16px;padding:10px 16px}
 .planner form {display:flex;gap:8px;margin:12px 0;align-items:center}
-.planner input {min-width:0;flex:1;padding:13px;border:1px solid #708c81;color:inherit;border-radius:14px;font:inherit}
-.planner .quiet {background:transparent;color:#164b42;text-decoration:underline;padding:12px}
-.planner .quiet:hover {background:#edf5e3}
+.planner input {min-width:0;flex:1;padding:13px;border:1px solid #77798e;color:inherit;border-radius:14px;font:inherit}
+.planner .quiet {background:transparent;color:#fff;text-decoration:underline;padding:12px}
+.planner .quiet:hover {background:#242434}
 .planner button {padding:13px 18px}
 .planner .hint {font-size:14px}
 .planner .engine {display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px;margin:12px 0}
-.planner select {font:inherit;background:#edf5e3;color:#143f38;border:1px solid #708c81;border-radius:12px;padding:10px}
+.planner select {font:inherit;background:#242434;color:#f7f7ff;border:1px solid #77798e;border-radius:12px;padding:10px}
 .planner td {white-space:normal}
 .planner table {table-layout:fixed}
 main nav a {padding-inline:18px}
@@ -46,34 +46,34 @@ main nav a {padding-inline:18px}
  main .chart{margin:20px 0}
  main td {white-space:nowrap;padding-inline:5px}
 }
-body { margin: 0; background: #f5f5ec; color: #143f38; font: 16px/1.5 system-ui, sans-serif }
+body { color-scheme: dark; margin: 0; background: #020205 url(/stars.webp) center top / 1200px auto; color: #f7f7ff; font: 16px/1.5 system-ui, sans-serif }
 main { width: min(94%, 920px); margin: auto; padding: 28px 0 }
 header, strong, nav, .summary { display: flex; align-items: center; gap: 10px; flex-wrap: wrap }
-header { justify-content: space-between; padding-bottom: 22px; border-bottom: 1px solid #d5dacd }
+header { justify-content: space-between; padding-bottom: 22px; border-bottom: 1px solid #363647 }
 strong { font-size: 24px; letter-spacing: -1px }
-.badge, nav a { border-radius: 30px; background: #e3e9db; padding: 7px 15px; font-size: 14px }
+.badge, nav a { border-radius: 30px; background: #303044; padding: 7px 15px; font-size: 14px }
 nav { margin-top: 40px }
-nav a { background: white; text-decoration: none; color: inherit; padding: 10px 24px }
-nav a:hover, nav a[aria-current] { background: #164b42; color: white }
-h1 { margin: 18px 0 0; font: 500 clamp(38px, 6vw, 58px)/1.2 Georgia, serif; letter-spacing: -.04em }
-p, footer { color: #52665f; margin: 5px 0; font-size: 15px }
-section { margin-top: 26px; background: white; border-radius: 24px; overflow: hidden; padding: 0 5% 22px }
-.summary { margin: 0 -5.56% 30px; padding: 30px 5%; background: #143f38; color: #e2eee6; justify-content: space-between; font-size: 15px }
+nav a { background: #191a27; text-decoration: none; color: inherit; padding: 10px 24px }
+nav a:hover, nav a[aria-current] { background: #fff; color:#090910 }
+h1 { margin: 18px 0 0; font: 500 clamp(38px, 6vw, 58px)/1.2 system-ui, sans-serif; letter-spacing: -.04em }
+p, footer { color: #c4c5d3; margin: 5px 0; font-size: 15px }
+section { margin-top: 26px; background: #191a27; border-radius: 24px; overflow: hidden; padding: 0 5% 22px }
+.summary { margin: 0 -5.56% 30px; padding: 30px 5%; background: #222235; color: #fff; justify-content: space-between; font-size: 15px }
 b { display: block; font-size: clamp(20px, 3vw, 30px); letter-spacing: -.04em; font-weight: 500 }
-.summary div:first-child b { font-size: clamp(32px, 5vw, 46px); color: #d3f493 }
+.summary div:first-child b { font-size: clamp(32px, 5vw, 46px); color: #c6c3ff }
 h2 { margin: 0; font-size: 21px; font-weight: 600 }
 .chart { display: flex; margin: 34px 0 24px }
-.column { flex: 1; text-align: center; color: #52665f; font-size: clamp(10px, 2.4vw, 14px) }
+.column { flex: 1; text-align: center; color: #c4c5d3; font-size: clamp(10px, 2.4vw, 14px) }
 .plot { height: 165px; position: relative; margin-bottom: 10px }
-.plot i, .plot span { display: block; position: absolute; width: 100%; background: #bccbc5; height: 1px }
-.plot span { width: 56%; left: 22%; border-radius: 5px 5px 0 0; background: #438576 }
-.plot .negative { background: #c66040; border-radius: 0 0 5px 5px }
+.plot i, .plot span { display: block; position: absolute; width: 100%; background: #818199; height: 1px }
+.plot span { width: 56%; left: 22%; border-radius: 5px 5px 0 0; background: #9e9cff }
+.plot .negative { background: #ff9679; border-radius: 0 0 5px 5px }
 .sr { position: absolute; clip-path: inset(50%); width: 1px; overflow: hidden }
 details, footer { font-size: 14px }
 summary { cursor: pointer; font-weight: 600; padding: 10px 0 }
 table { width: 100%; text-align: right; font-variant-numeric: tabular-nums }
 th:first-child, td:first-child { text-align: left }
-td { padding: 6px 0; border-top: 1px solid #e3e9db }
+td { padding: 6px 0; border-top: 1px solid #303044 }
 footer { margin-top: 20px; text-align: center }
 @media (max-width: 560px) {
   .summary div:first-child { width: 100% }
