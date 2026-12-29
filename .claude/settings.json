@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "graphify hook-guard search",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/graph.mjs\" hook-guard search",
             "timeout": 10
           }
         ]
@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "graphify hook-guard read",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/graph.mjs\" hook-guard read",
             "timeout": 10
           }
         ]
@@ -28,7 +28,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "graphify hook-guard compact",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/graph.mjs\" hook-guard compact",
             "timeout": 10
           }
         ]

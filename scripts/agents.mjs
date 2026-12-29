@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 const failed = [];
@@ -27,8 +27,8 @@ await step("Graphify", () => {
   if (!existsSync(python)) run(win ? "python" : "python3", "-m", "venv", dir);
   run(python, "-m", "pip", "install", "graphifyy");
   const graph = (...args) => run(process.execPath, "scripts/graph.mjs", ...args);
-  graph("install", "--project", "--platform", "codex");
-  graph("claude", "install", "--project");
+  // The upstream installers also rewrite root instructions and Claude hooks.
+  cpSync(".codex/skills/graphify", ".claude/skills/graphify", { recursive: true, force: false });
   graph("update", ".");
 });
 

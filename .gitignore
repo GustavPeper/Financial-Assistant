@@ -15,7 +15,8 @@ test-results/
 !.agents/skills/check-evidence/
 .codex/config.toml
 .mcp.json
-.claude/skills/
+.claude/skills/*
+!.claude/skills/check-evidence/
 .claude/settings.local.json
 graphify-out/
 .superdesign/

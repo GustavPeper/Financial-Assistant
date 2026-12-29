@@ -24,15 +24,31 @@ Restart both agents. Check Codex with `/skills` and `/mcp`, and Claude Code with
 
 ## Always use Graphify
 
-Run these commands from the root, replacing the query with the task's subject.
+The [Windows agent installer](#install-on-windows) sets up Graphify and its agent skills. To install or repair only the Graphify CLI from the Git root in PowerShell, run these commands. On macOS or Linux, use `python3`, `.tools/graphify/bin/python` and `npm`.
 
 ```powershell
+python -m venv .tools/graphify
+.\.tools\graphify\Scripts\python.exe -m pip install graphifyy
 npm.cmd run graph
-npm.cmd run graph -- query "monthlyTotals"
-npm.cmd run graph -- explain "ledger"
-npm.cmd run graph -- path "ledger" "monthlyTotals"
 ```
 
-The wrapper uses the local virtual environment first, then PATH. The default `graphify update .` refreshes code structure. Inspect `graphify-out/GRAPH_REPORT.md` and confirm dependencies in the actual files. For an initial semantic graph invoke `$graphify .` in Codex or `/graphify .` in Claude Code. Append `--update` for later documentation and semantic changes. Semantic extraction can consume model tokens. Keep analysis local unless external processing is authorized. Exclude secrets, generated files, personal data and third-party installations. Never commit graph artifacts.
+The npm wrapper checks the project virtual environment first and then PATH. Use it for every Graphify command. Its default action builds or refreshes the structural code graph locally without model calls.
 
-Refresh after edits and note the relevant dependency and check in the handoff. If a command fails, check `npm.cmd run graph -- --help` and the installer summary. Reinstall missing packages with connectivity. While blocked, trace imports and uses with text search, and disclose that Graphify was unavailable.
+```powershell
+npm.cmd run graph -- query "source ledger demo data" --depth 1
+npm.cmd run graph -- def source
+npm.cmd run graph -- path "source()" "ledger()"
+```
+
+Use the graph before source exploration. Start with `def`, `callers` or `outline` when you know the symbol or file. Use `query` to find entry points across files and `path` to trace a relationship. Read the source lines to confirm behavior, especially when an edge is marked `INFERRED`. The example path leads to the branch in `src/lib/source.ts` that uses the fictional ledger when there is no database URL.
+
+The wrapper writes to `graphify-out/`. Use `GRAPH_REPORT.md` there for architecture overview, and keep the generated directory ignored. Run `npm.cmd run graph` again after code changes. For semantic extraction, use `$graphify .` in Codex or `/graphify .` in Claude Code and append `--update` for later semantic changes. Semantic extraction can consume model tokens. Keep analysis local unless external processing is authorized, and exclude secrets, generated files, personal data and third-party installations.
+
+If a command fails, check `npm.cmd run graph -- --help` and rerun the CLI setup above if the executable is missing. For SQL migration lookups on Windows, install the optional parser in the same environment and refresh the graph.
+
+```powershell
+.\.tools\graphify\Scripts\python.exe -m pip install --only-binary=:all: "graphifyy[sql]"
+npm.cmd run graph
+```
+
+If the graph remains unavailable or omits a relevant file type such as `schema.prisma`, inspect those files directly and report the gap in the handoff.

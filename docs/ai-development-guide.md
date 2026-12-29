@@ -1,5 +1,7 @@
 # Running and studying Gurr
 
+Before exploring code, refresh and query the repository's local knowledge graph. See the [Graphify setup and lookup commands](tooling.md#always-use-graphify).
+
 Use Node 24, PowerShell and the Git root. For first-time installation follow the README. If Phase 1 is already installed, stop the development server and use these commands with the dedicated local demo database.
 
 ```powershell
